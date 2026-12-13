@@ -1,0 +1,153 @@
+package com.caseintake.llm.provider;
+
+import com.caseintake.llm.LlmProvider;
+import com.caseintake.llm.LlmRequest;
+import com.caseintake.llm.LlmResponse;
+import com.caseintake.llm.LlmException;
+import com.caseintake.llm.QuotaExhaustedException;
+import com.caseintake.support.LogSafe;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.Optional;
+import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** What every provider shares: one request at a time, spaced out and retried. Subclasses own the wire format. */
+public abstract class HttpLlmProvider implements LlmProvider {
+
+    /** How to reach the service and how hard to try. */
+    public record Settings(String baseUrl, String model, String apiKey, Duration timeout,
+                           Duration minInterval, int maxTries, Duration firstBackoff) {
+    }
+
+    /** Waiting is injected so that tests do not sleep. */
+    @FunctionalInterface
+    public interface Pause {
+        void pause(Duration duration) throws InterruptedException;
+    }
+
+    private static final Logger LOG = LoggerFactory.getLogger(HttpLlmProvider.class);
+    private static final Set<Integer> TRANSIENT = Set.of(429, 500, 502, 503, 504);
+    private static final int TOO_MANY_REQUESTS = 429;
+
+    protected final Settings settings;
+    protected final ObjectMapper mapper = new ObjectMapper();
+    private final Pause pause;
+    private final HttpClient client = HttpClient.newHttpClient();
+    private long lastSent;
+
+    protected HttpLlmProvider(Settings settings, Pause pause) {
+        this.settings = settings;
+        this.pause = pause;
+    }
+
+    /** The service's name, used in messages and recorded with each answer. */
+    protected abstract String name();
+
+    protected abstract String path();
+
+    /** Adds the credential header. Keys never go into the URL or the body. */
+    protected abstract void authorise(HttpRequest.Builder request);
+
+    protected abstract JsonNode body(LlmRequest request);
+
+    protected abstract LlmResponse read(String body);
+
+    /** Whether a 429 means the allowance is used up, so that waiting is pointless. */
+    protected abstract boolean quotaUsedUp(JsonNode error);
+
+    /** How long the service asks us to wait. */
+    protected Optional<Duration> retryDelay(HttpResponse<String> response, JsonNode error) {
+        return response.headers().firstValue("retry-after")
+                .filter(text -> text.matches("\\d+"))
+                .map(text -> Duration.ofSeconds(Long.parseLong(text)));
+    }
+
+    @Override
+    public Optional<LlmResponse> complete(LlmRequest request) {
+        // checked here, not at startup, so a rerun answered entirely from recordings needs no key
+        if (settings.apiKey() == null || settings.apiKey().isBlank()) {
+            throw new LlmException("No API key for " + name() + ": set its environment variable, or run replay");
+        }
+        String body = body(request).toString();
+        Duration backoff = settings.firstBackoff();
+        for (int attempt = 1; ; attempt++) {
+            Duration wait = backoff;
+            String failure;
+            try {
+                long started = System.nanoTime();
+                HttpResponse<String> response = send(body);
+                LOG.info("{} {} answered HTTP {} in {} ms (sent {} chars, received {})", name(),
+                        request.key().fileStem() + " of " + request.key().documentId(), response.statusCode(),
+                        Duration.ofNanos(System.nanoTime() - started).toMillis(), body.length(),
+                        response.body().length());
+                if (response.statusCode() == 200) {
+                    return Optional.of(read(response.body()));
+                }
+                JsonNode error = parse(response.body()).path("error");
+                // the service's own words may repeat part of a key or of the request
+                failure = "HTTP " + response.statusCode() + ": " + LogSafe.text(error.path("message").asText("no message"));
+                if (!TRANSIENT.contains(response.statusCode())) {
+                    throw new LlmException(name() + " refused the request, " + failure);
+                }
+                if (response.statusCode() == TOO_MANY_REQUESTS) {
+                    if (quotaUsedUp(error)) {
+                        throw new QuotaExhaustedException(name() + " quota is used up, " + failure);
+                    }
+                    wait = retryDelay(response, error).orElse(backoff);
+                }
+            } catch (IOException e) {
+                failure = "network error: " + e.getClass().getSimpleName() + " " + LogSafe.text(e.getMessage());
+            }
+            if (attempt >= settings.maxTries()) {
+                throw new LlmException(name() + " failed after " + attempt + " tries, " + failure);
+            }
+            LOG.warn("{} call failed ({}), trying again in {} s", name(), failure, wait.toSeconds());
+            sleep(wait);
+            backoff = backoff.multipliedBy(2);
+        }
+    }
+
+    private HttpResponse<String> send(String body) throws IOException {
+        long sinceLast = System.nanoTime() - lastSent;
+        if (lastSent != 0 && sinceLast < settings.minInterval().toNanos()) {
+            sleep(settings.minInterval().minusNanos(sinceLast));
+        }
+        lastSent = System.nanoTime();
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(settings.baseUrl() + path()))
+                .timeout(settings.timeout())
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body));
+        authorise(request);
+        try {
+            return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new LlmException("Interrupted while calling " + name(), e);
+        }
+    }
+
+    protected JsonNode parse(String body) {
+        try {
+            return mapper.readTree(body);
+        } catch (IOException e) {
+            return mapper.createObjectNode();
+        }
+    }
+
+    private void sleep(Duration duration) {
+        try {
+            pause.pause(duration);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new LlmException("Interrupted while waiting", e);
+        }
+    }
+}
