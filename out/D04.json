@@ -239,7 +239,7 @@
               "end" : 1186
             }
           ],
-          "note" : "Newborn at the time of the reaction; age in completed years is 0."
+          "note" : "Newborn at the time of the reaction; age in completed years is 0. The number is not written in the quoted text, so it was converted or worked out."
         },
         "patient_sex" : {
           "status" : "extracted",
