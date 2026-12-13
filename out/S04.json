@@ -95,7 +95,7 @@
         "suspect_drug_start_date" : {
           "status" : "extracted",
           "value" : "2026-05-11",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "She took the first capsule the same evening.",
@@ -103,7 +103,7 @@
               "end" : 538
             }
           ],
-          "note" : "The first capsule was taken the same evening as the extraction dated 11 May 2026."
+          "note" : "The first capsule was taken the same evening as the extraction dated 11 May 2026. The date is not written in the quoted text, so it was worked out."
         },
         "event_terms" : {
           "status" : "extracted",

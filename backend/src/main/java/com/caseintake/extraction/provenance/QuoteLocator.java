@@ -116,6 +116,15 @@ public class QuoteLocator {
     /** Lower-cased text with each whitespace run as one space, remembering where each point came from. */
     private record Folded(int[] codePoints, int[] positions) {
 
+        /** The substitutions tools/check.py makes: one character for one, so positions do not move. */
+        private static int plain(int codePoint) {
+            return switch (codePoint) {
+                case '\u2013', '\u2014' -> '-';
+                case '\u2019' -> '\'';
+                default -> codePoint;
+            };
+        }
+
         static Folded of(int[] original) {
             int[] folded = new int[original.length];
             int[] positions = new int[original.length];
@@ -125,7 +134,7 @@ public class QuoteLocator {
                 if (space && size > 0 && folded[size - 1] == ' ') {
                     continue;
                 }
-                folded[size] = space ? ' ' : Character.toLowerCase(original[i]);
+                folded[size] = space ? ' ' : Character.toLowerCase(plain(original[i]));
                 positions[size++] = i;
             }
             return new Folded(Arrays.copyOf(folded, size), Arrays.copyOf(positions, size));

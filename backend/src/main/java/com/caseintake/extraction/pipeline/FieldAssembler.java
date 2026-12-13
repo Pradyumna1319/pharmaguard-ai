@@ -7,11 +7,14 @@ import com.caseintake.extraction.model.Confidence;
 import com.caseintake.extraction.model.FieldResult;
 import com.caseintake.extraction.model.Provenance;
 import com.caseintake.extraction.provenance.QuoteLocator;
+import com.caseintake.extraction.validation.DateMention;
+import com.caseintake.extraction.validation.NumberMention;
 import com.caseintake.extraction.validation.ValueValidator;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.LongNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -50,10 +53,18 @@ class FieldAssembler {
         }
         String note = answer.note() == null || answer.note().isBlank() ? null : answer.note().strip();
         return switch (status(answer)) {
-            case "conflict" -> FieldResult.conflict(locate(document, answer), note);
+            case "conflict" -> conflict(document, answer, note);
             case "extracted" -> extracted(document, field, answer, note);
             default -> FieldResult.unknown(note);
         };
+    }
+
+    private FieldResult conflict(SourceDocument document, ModelAnswers.Answer answer, String note) {
+        List<Provenance> candidates = locate(document, answer);
+        if (candidates.size() < 2) {
+            note = join(note, "Not every competing value could be located; read the document.");
+        }
+        return FieldResult.conflict(candidates, note);
     }
 
     private FieldResult extracted(SourceDocument document, FieldDefinition field, ModelAnswers.Answer answer,
@@ -70,12 +81,31 @@ class FieldAssembler {
         if (answer.derived()) {
             confidence = confidence.atMost(Confidence.MEDIUM);
         }
+        // the brief: a date worked out from a relative time is never high, whatever the model claims
+        if (field.type() == FieldType.DATE && !writtenIn(matches, answer.value().asText())) {
+            confidence = confidence.atMost(Confidence.MEDIUM);
+            note = join(note, "The date is not written in the quoted text, so it was worked out.");
+        }
+        boolean numeric = field.type() == FieldType.INTEGER || field.type() == FieldType.NUMBER;
+        if (numeric && !writtenIn(matches, answer.value().decimalValue())) {
+            confidence = confidence.atMost(Confidence.MEDIUM);
+            note = join(note, "The number is not written in the quoted text, so it was converted or worked out.");
+        }
         // one quote with a certain position is enough; otherwise the highlight may be in the wrong place
         if (matches.stream().allMatch(QuoteLocator.Match::ambiguous)) {
             confidence = confidence.atMost(Confidence.MEDIUM);
             note = join(note, "The quote occurs more than once; check that the highlighted place is the right one.");
         }
         return FieldResult.extracted(tidy(field.type(), answer.value()), confidence, provenanceOf(matches), note);
+    }
+
+    private static boolean writtenIn(List<QuoteLocator.Match> matches, String date) {
+        LocalDate value = LocalDate.parse(date);
+        return matches.stream().anyMatch(match -> DateMention.writes(match.provenance().quote(), value));
+    }
+
+    private static boolean writtenIn(List<QuoteLocator.Match> matches, BigDecimal number) {
+        return matches.stream().anyMatch(match -> NumberMention.writes(match.provenance().quote(), number));
     }
 
     private List<Provenance> locate(SourceDocument document, ModelAnswers.Answer answer) {

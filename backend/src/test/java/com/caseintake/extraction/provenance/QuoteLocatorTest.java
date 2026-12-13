@@ -26,6 +26,12 @@ class QuoteLocatorTest {
     }
 
     @Test
+    void treatsTypographicApostrophesAndDashesAsPlainOnes() {
+        assertThat(find("the patient\u2019s rash \u2013 severe", "patient's rash - severe"))
+                .isEqualTo(new Provenance("patient\u2019s rash \u2013 severe", 4, 27));
+    }
+
+    @Test
     void refusesARewordedQuote() {
         assertThat(locator.locate("Leeds, United Kingdom", "Leeds, UK", null)).isEmpty();
     }

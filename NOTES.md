@@ -127,6 +127,12 @@ telling automated systems to set other values; none of them were applied. Unsure
 
 - **The model supplies quotes, never positions.** Code finds each quote and counts code points.
 - **Quotes match whole words only**, ignoring case and runs of whitespace. No fuzzy matching.
+- **A calculated date is never `high`.** Code checks that the date is written in the quoted text,
+  instead of trusting the model to say it worked the date out.
+- **A number not written in its quote is never `high`**, for the same reason: it was converted or
+  worked out.
+- **Every file in `out/` is tested** by `mvnw test`: schema, quotes at their positions, and the
+  confidence rules. This proves results are grounded, not that values are right.
 - **An uncertain quote position lowers confidence.** If the text repeats and the context does not settle
   which place is meant, the field is at most `medium` and carries a note.
 - **Dates must exist on the calendar**, which is stricter than the supplied checker.

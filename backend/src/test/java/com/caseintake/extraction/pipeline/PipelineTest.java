@@ -125,6 +125,27 @@ class PipelineTest {
     }
 
     @Test
+    void neverCallsAWorkedOutDateHigh() throws IOException {
+        var report = new SourceDocument("X1", "On 2 March 2026 she began. Rash that same evening.",
+                "hash-of-x1-document");
+        FieldCatalog dates = catalog("""
+                ,{"id":"began","label":"Began","section":"s","type":"date"}
+                ,{"id":"rash","label":"Rash","section":"s","type":"date"}""");
+        String answers = """
+                "began":{"status":"extracted","value":"2026-03-02","confidence":"high",
+                  "quotes":[{"quote":"On 2 March 2026 she began","context":""}]},
+                "rash":{"status":"extracted","value":"2026-03-02","confidence":"high",
+                  "quotes":[{"quote":"Rash that same evening","context":""}]}""";
+
+        var fields = pipeline.process(report, dates, new Scripted(ONE_PATIENT, fields(answers)))
+                .cases().get(0).fields();
+
+        assertThat(fields.get("began").confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(fields.get("rash").confidence()).isEqualTo(Confidence.MEDIUM);
+        assertThat(fields.get("rash").note()).contains("worked out");
+    }
+
+    @Test
     void createsNoCaseWhenAnElementIsMissing() {
         var model = new Scripted(ONE_PATIENT.replace("\"reporter\":true", "\"reporter\":false"));
 

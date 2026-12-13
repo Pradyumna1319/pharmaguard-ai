@@ -134,7 +134,7 @@
               "end" : 1244
             }
           ],
-          "note" : "Calculated as two days before the 6 April 2026 visit."
+          "note" : "Calculated as two days before the 6 April 2026 visit. The date is not written in the quoted text, so it was worked out."
         },
         "event_outcome" : {
           "status" : "extracted",

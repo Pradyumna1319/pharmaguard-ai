@@ -132,7 +132,7 @@
               "end" : 1029
             }
           ],
-          "note" : "Computed as three days before 16 February 2026."
+          "note" : "Computed as three days before 16 February 2026. The date is not written in the quoted text, so it was worked out."
         },
         "event_outcome" : {
           "status" : "extracted",
