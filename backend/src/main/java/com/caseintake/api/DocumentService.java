@@ -1,0 +1,199 @@
+package com.caseintake.api;
+
+import com.caseintake.catalog.CatalogLoader;
+import com.caseintake.catalog.FieldCatalog;
+import com.caseintake.cli.PipelineProperties;
+import com.caseintake.document.DocumentReader;
+import com.caseintake.document.SourceDocument;
+import com.caseintake.duplicate.DuplicateReport;
+import com.caseintake.extraction.model.Confidence;
+import com.caseintake.extraction.model.FieldStatus;
+import com.caseintake.extraction.model.CaseResult;
+import com.caseintake.extraction.model.DocumentResult;
+import com.caseintake.extraction.model.FieldResult;
+import com.caseintake.extraction.validation.ValueValidator;
+import com.caseintake.review.InvalidReviewException;
+import com.caseintake.review.Review;
+import com.caseintake.review.ReviewAction;
+import com.caseintake.review.ReviewStore;
+import com.caseintake.support.LogSafe;
+import com.caseintake.catalog.FieldDefinition;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+/** Serves documents, their committed outputs and the reviews. Reads the files on every request; never calls a model. */
+@Service
+class DocumentService {
+
+    private static final Pattern SUBJECT = Pattern.compile("(?im)^(?:Subject|Re):\\s*(.+)$");
+    private static final int TITLE_LENGTH = 90;
+    private static final Logger LOG = LoggerFactory.getLogger(DocumentService.class);
+
+    private final PipelineProperties settings;
+    private final DocumentReader reader;
+    private final CatalogLoader catalogLoader;
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    private final ReviewStore reviews;
+    private final ValueValidator validator;
+
+    DocumentService(PipelineProperties settings, DocumentReader reader, CatalogLoader catalogLoader,
+                    ReviewStore reviews, ValueValidator validator) {
+        this.reviews = reviews;
+        this.validator = validator;
+        this.settings = settings;
+        this.reader = reader;
+        this.catalogLoader = catalogLoader;
+    }
+
+    List<ApiResponses.Summary> list() {
+        FieldCatalog catalog = catalogLoader.load(settings.catalog());
+        return documents().stream()
+                .map(document -> summary(document, catalog))
+                .toList();
+    }
+
+    /** A damaged output or review file is reported on its own document; the others still load. */
+    private ApiResponses.Summary summary(SourceDocument document, FieldCatalog catalog) {
+        try {
+            Optional<DocumentResult> output = output(document.id()).map(result -> complete(result, catalog));
+            Map<Integer, Map<String, Review>> decided = output.map(reviews::current).orElse(Map.of());
+            return new ApiResponses.Summary(document.id(), title(document.text()),
+                    output.map(result -> result.cases().size()).orElse(null),
+                    output.map(DocumentResult::flags).orElse(List.of()),
+                    decided.values().stream().mapToInt(Map::size).sum(),
+                    output.map(result -> result.cases().size() * catalog.fields().size()).orElse(0),
+                    output.map(result -> toCheck(result, decided)).orElse(0));
+        } catch (UncheckedIOException e) {
+            LOG.error("{}: its output or review file cannot be read ({})", document.id(),
+                    e.getCause().getClass().getSimpleName());
+            return new ApiResponses.Summary(document.id(), title(document.text()), null,
+                    List.of("output_unreadable"), 0, 0, 0);
+        }
+    }
+
+    private List<SourceDocument> documents() {
+        return reader.readAll(settings.documents(), settings.stretchDocuments());
+    }
+
+    /** The duplicate groups of the latest run; none when there is no file. */
+    DuplicateReport duplicates() {
+        Path file = settings.output().resolve("duplicates.json");
+        if (!Files.exists(file)) {
+            return new DuplicateReport(List.of());
+        }
+        try {
+            return mapper.readValue(file.toFile(), DuplicateReport.class);
+        } catch (IOException e) {
+            throw new UncheckedIOException("The duplicate report cannot be read", e);
+        }
+    }
+
+    /** Fields still to be reviewed that are conflicting or less than certain. */
+    private static int toCheck(DocumentResult result, Map<Integer, Map<String, Review>> decided) {
+        return (int) result.cases().stream()
+                .flatMap(item -> item.fields().entrySet().stream()
+                        .filter(entry -> !decided.getOrDefault(item.caseIndex(), Map.of()).containsKey(entry.getKey())))
+                .map(Map.Entry::getValue)
+                .filter(field -> field.status() == FieldStatus.CONFLICT
+                        || field.confidence() == Confidence.LOW || field.confidence() == Confidence.MEDIUM)
+                .count();
+    }
+
+    ApiResponses.Detail find(String id) {
+        // only ids that are really in the folder are accepted, so an id can never name another path
+        SourceDocument document = documents().stream()
+                .filter(candidate -> candidate.id().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("No document " + id));
+        FieldCatalog catalog = catalogLoader.load(settings.catalog());
+        DocumentResult output = output(id).map(result -> complete(result, catalog)).orElse(null);
+        return new ApiResponses.Detail(id, title(document.text()), document.text(), output,
+                output == null ? Map.of() : reviews.current(output));
+    }
+
+    /** Records a decision after checking it against the case, the field and the catalog. */
+    ApiResponses.Detail review(String id, int caseIndex, String fieldId, ApiResponses.ReviewRequest request) {
+        ApiResponses.Detail detail = find(id);
+        if (request.action() == null) {
+            throw new InvalidReviewException("action is required: accept, reject, edit or reset");
+        }
+        CaseResult item = Optional.ofNullable(detail.output()).stream()
+                .flatMap(result -> result.cases().stream())
+                .filter(candidate -> candidate.caseIndex() == caseIndex)
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("No case " + caseIndex + " in " + id));
+        FieldResult result = item.fields().get(fieldId);
+        if (result == null) {
+            throw new NotFoundException("No field " + fieldId);
+        }
+        if (request.action() == ReviewAction.REJECT && result.status() != FieldStatus.EXTRACTED) {
+            throw new InvalidReviewException("There is no model value to reject.");
+        }
+        LOG.info("{} case {}: {} on field {}", id, caseIndex, request.action(), LogSafe.text(fieldId));
+        reviews.save(id, caseIndex, fieldId,
+                new Review(request.action(), editedValue(fieldId, request), reviews.basis(result)));
+        return find(id);
+    }
+
+    /** An edit must satisfy the same catalog rules as a model value. Other actions carry no value. */
+    private JsonNode editedValue(String fieldId, ApiResponses.ReviewRequest request) {
+        if (request.action() != ReviewAction.EDIT) {
+            return null;
+        }
+        FieldDefinition field = catalogLoader.load(settings.catalog()).fields().stream()
+                .filter(candidate -> candidate.id().equals(fieldId))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("No field " + fieldId));
+        validator.validate(field, request.value()).ifPresent(problem -> {
+            throw new InvalidReviewException(field.label() + ": " + problem);
+        });
+        return request.value();
+    }
+
+    static String title(String text) {
+        Matcher subject = SUBJECT.matcher(text);
+        String title = subject.find()
+                ? subject.group(1)
+                : text.lines().filter(line -> !line.isBlank()).findFirst().orElse("Untitled");
+        title = title.strip();
+        return title.length() <= TITLE_LENGTH ? title : title.substring(0, TITLE_LENGTH - 1) + "…";
+    }
+
+    private Optional<DocumentResult> output(String id) {
+        Path file = settings.output().resolve(id + ".json");
+        if (!Files.exists(file)) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(mapper.readValue(file.toFile(), DocumentResult.class));
+        } catch (IOException e) {
+            throw new UncheckedIOException("The output of " + id + " cannot be read", e);
+        }
+    }
+
+    /** A field added to the catalog after the run is shown as unknown rather than left out. */
+    private DocumentResult complete(DocumentResult result, FieldCatalog catalog) {
+        List<CaseResult> cases = result.cases().stream().map(item -> {
+            LinkedHashMap<String, FieldResult> fields = new LinkedHashMap<>();
+            catalog.fields().forEach(field -> fields.put(field.id(), item.fields().getOrDefault(field.id(),
+                    FieldResult.unknown("Not in this output. Run the pipeline again to fill it."))));
+            return new CaseResult(item.caseIndex(), item.label(), fields);
+        }).toList();
+        return new DocumentResult(result.documentId(), result.catalogVersion(), result.model(),
+                result.flags() == null ? List.of() : result.flags(), cases);
+    }
+}
