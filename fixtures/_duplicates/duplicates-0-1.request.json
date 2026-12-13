@@ -1,0 +1,48 @@
+{
+  "documentId" : "_duplicates",
+  "documentSha256" : "26675f7671395a5863494f1f8549e5444bc647b9e16608b4b3f9e303a16d3fcd",
+  "stage" : "DUPLICATES",
+  "caseIndex" : 0,
+  "attempt" : 1,
+  "model" : "openai/gpt-6-luna",
+  "system" : "Below are cases extracted from separate reports. List the groups of reports that describe the same\ncase: the same patient, the same suspect drug and the same episode of the reaction, for example one\nwritten by a pharmacist and one by the treating doctor.\n\nThe patient must be the same person: initials, age and sex must not contradict each other, and the\ndates of the treatment and reaction must fit. Wording and level of detail may differ between reports.\nReports that only share a drug or a reaction are not duplicates. When nothing matches, return no groups.\nGive each group a confidence of high, medium or low and one sentence saying what matches.\n",
+  "prompt" : "Report D01, case 1\n  Patient initials: \"MK\"\n  Age (years): 54\n  Sex: \"female\"\n  Suspect drug: \"amoxicillin\"\n  Dose: 500\n  Dose unit: \"mg\"\n  Route: \"oral\"\n  Drug start date: \"2026-03-02\"\n  Reactions: [\"rash\",\"lip swelling\",\"periorbital swelling\"]\n  Reaction onset date: \"2026-03-04\"\n  Outcome: \"recovered\"\n  Seriousness: [\"hospitalization\"]\n  Reporter: \"physician\"\n  Report date: \"2026-03-10\"\n  Country of occurrence: \"GB\"\n  Concomitant drugs: []\n\nReport D02, case 1\n  Patient initials: \"JTO\"\n  Age (years): 67\n  Sex: \"male\"\n  Suspect drug: \"atorvastatin\"\n  Dose: 40\n  Dose unit: \"mg\"\n  Route: \"oral\"\n  Drug start date: \"2025-11-20\"\n  Reactions: [\"drug-induced liver injury\"]\n  Reaction onset date: \"2026-01-04\"\n  Outcome: \"recovering\"\n  Seriousness: [\"hospitalization\"]\n  Reporter: \"physician\"\n  Report date: \"2026-02-02\"\n  Country of occurrence: \"IE\"\n  Concomitant drugs: [\"metformin\",\"amlodipine\"]\n\nReport D03, case 1\n  Age (years): 45\n  Sex: \"male\"\n  Suspect drug: \"ibuprofen\"\n  Dose: 400\n  Dose unit: \"mg\"\n  Route: \"oral\"\n  Drug start date: \"2026-04-03\"\n  Reactions: [\"upper gastrointestinal bleed\",\"duodenal ulcer\"]\n  Reaction onset date: \"2026-04-28\"\n  Outcome: \"recovered\"\n  Seriousness: [\"hospitalization\"]\n  Reporter: \"nurse\"\n  Report date: \"2026-05-15\"\n  Country of occurrence: \"GB\"\n  Concomitant drugs: []\n\nReport D04, case 1\n  Patient initials: \"PRD\"\n  Age (years): 29\n  Sex: \"female\"\n  Suspect drug: \"sertraline\"\n  Dose: 50\n  Dose unit: \"mg\"\n  Route: \"oral\"\n  Drug start date: \"2025-10-14\"\n  Reactions: [\"hyponatraemia\"]\n  Reaction onset date: \"2026-05-22\"\n  Outcome: \"recovered\"\n  Seriousness: [\"hospitalization\"]\n  Reporter: \"physician\"\n  Report date: \"2026-06-08\"\n  Country of occurrence: \"IN\"\n  Concomitant drugs: [\"iron\",\"folic acid\"]\n\nReport D04, case 2\n  Patient initials: \"RD\"\n  Age (years): 0\n  Sex: \"male\"\n  Suspect drug: \"sertraline\"\n  Reactions: [\"neonatal adaptation syndrome\"]\n  Outcome: \"recovering\"\n  Seriousness: [\"hospitalization\"]\n  Reporter: \"physician\"\n  Report date: \"2026-06-08\"\n  Country of occurrence: \"IN\"\n  Concomitant drugs: []\n\nReport D05, case 1\n  Patient initials: \"DL\"\n  Sex: \"male\"\n  Suspect drug: \"clozapine\"\n  Dose: 300\n  Dose unit: \"mg\"\n  Route: \"oral\"\n  Drug start date: \"2026-02-09\"\n  Reactions: [\"agranulocytosis\",\"neutropenic fever\"]\n  Reaction onset date: \"2026-04-04\"\n  Outcome: \"recovering\"\n  Seriousness: [\"life_threatening\",\"hospitalization\"]\n  Reporter: \"physician\"\n  Report date: \"2026-04-11\"\n  Country of occurrence: \"AU\"\n  Concomitant drugs: [\"sodium valproate\"]\n\nReport D07, case 1\n  Age (years): 38\n  Sex: \"female\"\n  Suspect drug: \"paroxetine\"\n  Dose: 20\n  Dose unit: \"mg\"\n  Route: \"oral\"\n  Drug start date: \"2026-03-30\"\n  Reactions: [\"insomnia\",\"suicidal ideation\"]\n  Outcome: \"not_recovered\"\n  Seriousness: [\"hospitalization\"]\n  Reporter: \"consumer\"\n  Report date: \"2026-04-27\"\n  Country of occurrence: \"US\"\n  Concomitant drugs: [\"multivitamin\"]\n\nReport D08, case 1\n  Patient initials: \"HMN\"\n  Age (years): 72\n  Sex: \"female\"\n  Suspect drug: \"methotrexate\"\n  Dose: 20\n  Dose unit: \"mg\"\n  Route: \"oral\"\n  Drug start date: \"2025-10-07\"\n  Reactions: [\"pancytopenia\",\"oral mucositis\",\"neutropenic sepsis\",\"pneumonia\",\"septic shock\"]\n  Reaction onset date: \"2026-03-19\"\n  Outcome: \"fatal\"\n  Seriousness: [\"death\",\"life_threatening\",\"hospitalization\"]\n  Reporter: \"physician\"\n  Report date: \"2026-04-14\"\n  Country of occurrence: \"NZ\"\n  Concomitant drugs: [\"folic acid\",\"omeprazole\",\"cilazapril\",\"paracetamol\"]\n\nReport S01, case 1\n  Patient initials: \"EW\"\n  Age (years): 81\n  Sex: \"female\"\n  Suspect drug: \"digoxin\"\n  Dose: 0.25\n  Dose unit: \"mg\"\n  Route: \"oral\"\n  Drug start date: \"2026-01-05\"\n  Reactions: [\"nausea\",\"dizziness\",\"bradycardia\"]\n  Reaction onset date: \"2026-02-13\"\n  Outcome: \"recovered\"\n  Reporter: \"pharmacist\"\n  Report date: \"2026-02-20\"\n  Country of occurrence: \"DE\"\n  Concomitant drugs: [\"bisoprolol\",\"apixaban\"]\n\nReport S02, case 1\n  Patient initials: \"EW\"\n  Age (years): 81\n  Sex: \"female\"\n  Suspect drug: \"digoxin\"\n  Dose: 0.25\n  Dose unit: \"mg\"\n  Route: \"oral\"\n  Drug start date: \"2026-01-05\"\n  Reactions: [\"digoxin toxicity\"]\n  Reaction onset date: \"2026-02-13\"\n  Outcome: \"recovered\"\n  Seriousness: [\"hospitalization\"]\n  Reporter: \"physician\"\n  Report date: \"2026-02-24\"\n  Country of occurrence: \"DE\"\n  Concomitant drugs: [\"bisoprolol\",\"apixaban\"]\n\nReport S04, case 1\n  Patient initials: \"AS\"\n  Age (years): 54\n  Sex: \"female\"\n  Suspect drug: \"amoxicillin\"\n  Dose: 500\n  Dose unit: \"mg\"\n  Route: \"oral\"\n  Drug start date: \"2026-05-11\"\n  Reactions: [\"rash\"]\n  Outcome: \"recovered\"\n  Seriousness: [\"none\"]\n  Reporter: \"other_hcp\"\n  Report date: \"2026-05-21\"\n  Country of occurrence: \"ES\"\n  Concomitant drugs: []\n",
+  "responseSchema" : {
+    "type" : "object",
+    "required" : [
+      "groups"
+    ],
+    "properties" : {
+      "groups" : {
+        "type" : "array",
+        "items" : {
+          "type" : "object",
+          "required" : [
+            "document_ids",
+            "confidence",
+            "reason"
+          ],
+          "properties" : {
+            "document_ids" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "confidence" : {
+              "type" : "string",
+              "enum" : [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "reason" : {
+              "type" : "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "document_id" : "D07",
+  "catalog_version" : "1.0",
+  "model" : "openai/gpt-6-luna",
+  "flags" : [ ],
+  "cases" : [
+    {
+      "case_index" : 0,
+      "label" : "Jenna",
+      "fields" : {
+        "patient_initials" : {
+          "status" : "unknown",
+          "note" : "Only the first name, Jenna, is given in the report; the email address does not establish stated patient initials."
+        },
+        "patient_age_years" : {
+          "status" : "extracted",
+          "value" : 38,
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "I'm a 38 year old woman",
+              "start" : 342,
+              "end" : 365
+            }
+          ]
+        },
+        "patient_sex" : {
+          "status" : "extracted",
+          "value" : "female",
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "38 year old woman",
+              "start" : 348,
+              "end" : 365
+            }
+          ]
+        },
+        "suspect_drug_name" : {
+          "status" : "extracted",
+          "value" : "paroxetine",
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "side effects from the paroxetine your company makes",
+              "start" : 231,
+              "end" : 282
+            }
+          ]
+        },
+        "suspect_drug_dose_value" : {
+          "status" : "extracted",
+          "value" : 20,
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "paroxetine 20 mg, one tablet every morning",
+              "start" : 407,
+              "end" : 449
+            }
+          ]
+        },
+        "suspect_drug_dose_unit" : {
+          "status" : "extracted",
+          "value" : "mg",
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "paroxetine 20 mg",
+              "start" : 407,
+              "end" : 423
+            }
+          ]
+        },
+        "suspect_drug_route" : {
+          "status" : "extracted",
+          "value" : "oral",
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "one tablet every morning",
+              "start" : 425,
+              "end" : 449
+            }
+          ]
+        },
+        "suspect_drug_start_date" : {
+          "status" : "extracted",
+          "value" : "2026-03-30",
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "started it on March 30th, 2026",
+              "start" : 497,
+              "end" : 527
+            }
+          ]
+        },
+        "event_terms" : {
+          "status" : "extracted",
+          "value" : [
+            "insomnia",
+            "suicidal ideation"
+          ],
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "I basically stopped sleeping. I'm getting maybe two or three hours a night.",
+              "start" : 615,
+              "end" : 690
+            },
+            {
+              "quote" : "I started having thoughts about not wanting to be alive",
+              "start" : 718,
+              "end" : 773
+            }
+          ]
+        },
+        "event_onset_date" : {
+          "status" : "unknown",
+          "note" : "The first reaction is timed only as “about a week and a half in,” which does not establish an exact calendar date."
+        },
+        "event_outcome" : {
+          "status" : "extracted",
+          "value" : "not_recovered",
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "the dark thoughts are still there",
+              "start" : 1179,
+              "end" : 1212
+            }
+          ]
+        },
+        "seriousness_criteria" : {
+          "status" : "extracted",
+          "value" : [
+            "hospitalization"
+          ],
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "they admitted me to the hospital's psychiatric unit for two nights",
+              "start" : 898,
+              "end" : 964
+            }
+          ]
+        },
+        "reporter_type" : {
+          "status" : "extracted",
+          "value" : "consumer",
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "I'm writing because I've been having really bad side effects",
+              "start" : 183,
+              "end" : 243
+            }
+          ]
+        },
+        "report_date" : {
+          "status" : "extracted",
+          "value" : "2026-04-27",
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "Date: Monday, 27 April 2026, 9:12 PM",
+              "start" : 140,
+              "end" : 176
+            }
+          ]
+        },
+        "country" : {
+          "status" : "extracted",
+          "value" : "US",
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "Columbus, Ohio",
+              "start" : 371,
+              "end" : 385
+            }
+          ]
+        },
+        "concomitant_drugs" : {
+          "status" : "extracted",
+          "value" : [
+            "multivitamin"
+          ],
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "a daily multivitamin",
+              "start" : 565,
+              "end" : 585
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

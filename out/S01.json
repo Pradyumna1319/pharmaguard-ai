@@ -1,0 +1,207 @@
+{
+  "document_id" : "S01",
+  "catalog_version" : "1.0",
+  "model" : "openai/gpt-6-luna",
+  "flags" : [ ],
+  "cases" : [
+    {
+      "case_index" : 0,
+      "label" : "Mrs E.W.",
+      "fields" : {
+        "patient_initials" : {
+          "status" : "extracted",
+          "value" : "EW",
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "The patient is Mrs E.W.",
+              "start" : 357,
+              "end" : 380
+            }
+          ]
+        },
+        "patient_age_years" : {
+          "status" : "extracted",
+          "value" : 81,
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "born 1944 (81 years old)",
+              "start" : 382,
+              "end" : 406
+            }
+          ]
+        },
+        "patient_sex" : {
+          "status" : "extracted",
+          "value" : "female",
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "Mrs E.W.",
+              "start" : 372,
+              "end" : 380
+            }
+          ]
+        },
+        "suspect_drug_name" : {
+          "status" : "extracted",
+          "value" : "digoxin",
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "I believe the reaction is related to digoxin.",
+              "start" : 1337,
+              "end" : 1382
+            }
+          ]
+        },
+        "suspect_drug_dose_value" : {
+          "status" : "extracted",
+          "value" : 0.25,
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "the prescribed dose is digoxin 0.25 mg once daily by mouth",
+              "start" : 496,
+              "end" : 554
+            }
+          ]
+        },
+        "suspect_drug_dose_unit" : {
+          "status" : "extracted",
+          "value" : "mg",
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "digoxin 0.25 mg once daily",
+              "start" : 519,
+              "end" : 545
+            }
+          ]
+        },
+        "suspect_drug_route" : {
+          "status" : "extracted",
+          "value" : "oral",
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "once daily by mouth",
+              "start" : 535,
+              "end" : 554
+            }
+          ]
+        },
+        "suspect_drug_start_date" : {
+          "status" : "extracted",
+          "value" : "2026-01-05",
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "started on 5 January 2026",
+              "start" : 556,
+              "end" : 581
+            }
+          ]
+        },
+        "event_terms" : {
+          "status" : "extracted",
+          "value" : [
+            "nausea",
+            "dizziness",
+            "bradycardia"
+          ],
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "her mother had been feeling very nauseous and dizzy for three days and that her pulse was \"very slow\". We measured a heart rate of 41 beats per minute",
+              "start" : 963,
+              "end" : 1113
+            }
+          ],
+          "note" : "Nausea and dizziness are directly reported; bradycardia is derived from the report of a very slow pulse and measured heart rate of 41 beats per minute."
+        },
+        "event_onset_date" : {
+          "status" : "extracted",
+          "value" : "2026-02-13",
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "feeling very nauseous and dizzy for three days",
+              "start" : 983,
+              "end" : 1029
+            }
+          ],
+          "note" : "Computed as three days before 16 February 2026."
+        },
+        "event_outcome" : {
+          "status" : "extracted",
+          "value" : "recovered",
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "the heart rate has returned to normal and that her mother is back home and feeling well",
+              "start" : 1247,
+              "end" : 1334
+            }
+          ]
+        },
+        "seriousness_criteria" : {
+          "status" : "unknown",
+          "note" : "The report does not establish whether an inpatient admission occurred or state any other seriousness criterion."
+        },
+        "reporter_type" : {
+          "status" : "extracted",
+          "value" : "pharmacist",
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "I am a community pharmacist in Freiburg, Germany",
+              "start" : 231,
+              "end" : 279
+            }
+          ]
+        },
+        "report_date" : {
+          "status" : "extracted",
+          "value" : "2026-02-20",
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "Date: Fri, 20 Feb 2026 16:42:10 +0100",
+              "start" : 172,
+              "end" : 209
+            }
+          ]
+        },
+        "country" : {
+          "status" : "extracted",
+          "value" : "DE",
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "Freiburg, Germany",
+              "start" : 262,
+              "end" : 279
+            }
+          ]
+        },
+        "concomitant_drugs" : {
+          "status" : "extracted",
+          "value" : [
+            "bisoprolol",
+            "apixaban"
+          ],
+          "confidence" : "high",
+          "provenance" : [
+            {
+              "quote" : "She also takes bisoprolol 2.5 mg once daily and apixaban 5 mg twice daily.",
+              "start" : 583,
+              "end" : 657
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

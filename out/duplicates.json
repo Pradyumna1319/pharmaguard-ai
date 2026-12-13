@@ -1,0 +1,12 @@
+{
+  "groups" : [
+    {
+      "document_ids" : [
+        "S01",
+        "S02"
+      ],
+      "confidence" : "high",
+      "reason" : "Both reports describe the same 81-year-old female with initials EW taking digoxin, with matching treatment and reaction dates, dose, country, and concomitant drugs; the reaction wording differs."
+    }
+  ]
+}

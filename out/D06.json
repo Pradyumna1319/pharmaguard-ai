@@ -1,0 +1,9 @@
+{
+  "document_id" : "D06",
+  "catalog_version" : "1.0",
+  "model" : "openai/gpt-6-luna",
+  "flags" : [
+    "no_adverse_event"
+  ],
+  "cases" : [ ]
+}
