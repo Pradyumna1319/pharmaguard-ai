@@ -1,0 +1,22 @@
+Return every field listed below for this one patient only:
+%s
+
+Rules for every field
+- status "extracted": give value, confidence and at least one quote.
+- status "unknown": the document does not say, or you cannot tell. Give no value.
+- status "conflict": the document states incompatible values. Give no value, one quote for each
+  competing value, and list the values in note. Mere uncertainty is not a conflict.
+- confidence "high": stated plainly. "medium": reasonably derived. "low": indirect or uncertain.
+  Only give a value if the chance it is right is above 67%% for high, 50%% for medium, 33%% for low.
+- A quote is at least a short phrase. Never quote a unit or a single short word on its own.
+- List items are short clinical terms in noun form, without adjectives describing how widespread or
+  what kind. Name each thing once, not in two wordings.
+- When the report names a diagnosis for a reaction, list the diagnosis and not the symptoms that are
+  part of it.
+- derived: true when you calculated or inferred the value rather than read it.
+- For a list, give enough quotes to support every item. A statement that there are none is an empty list
+  with the quote that says so.
+- A number and the unit that belongs to it are filled in together or not at all.
+
+Fields
+%s
