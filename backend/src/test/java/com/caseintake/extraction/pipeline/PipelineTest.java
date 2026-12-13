@@ -106,6 +106,25 @@ class PipelineTest {
     }
 
     @Test
+    void lowersConfidenceWhenTheQuotedPlaceIsUncertain() {
+        var repeated = new SourceDocument("X1", "Ann was 40. She got a rash. Ann was 40.", "hash-of-x1-document");
+        String age = """
+                "years":{"status":"extracted","value":40,"confidence":"high",
+                  "quotes":[{"quote":"Ann was 40","context":"%s"}]}""";
+
+        FieldResult unsure = pipeline.process(repeated, catalog, new Scripted(ONE_PATIENT,
+                fields(age.formatted(""), SIGNS))).cases().get(0).fields().get("years");
+        FieldResult settled = pipeline.process(repeated, catalog, new Scripted(ONE_PATIENT,
+                fields(age.formatted("rash. Ann was 40"), SIGNS))).cases().get(0).fields().get("years");
+
+        assertThat(unsure.confidence()).isEqualTo(Confidence.MEDIUM);
+        assertThat(unsure.note()).contains("more than once");
+        assertThat(settled.confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(settled.provenance().get(0).start()).isEqualTo(28);
+        assertThat(settled.note()).isNull();
+    }
+
+    @Test
     void createsNoCaseWhenAnElementIsMissing() {
         var model = new Scripted(ONE_PATIENT.replace("\"reporter\":true", "\"reporter\":false"));
 

@@ -62,26 +62,37 @@ class FieldAssembler {
         if (problem.isPresent()) {
             return FieldResult.unknown(join(note, "Rejected the model's value: " + problem.get() + "."));
         }
-        List<Provenance> provenance = locate(document, answer);
-        if (provenance.isEmpty()) {
+        List<QuoteLocator.Match> matches = matches(document, answer);
+        if (matches.isEmpty()) {
             return FieldResult.unknown(join(note, "No supporting quote was found in the document."));
         }
         Confidence confidence = confidence(answer.confidence());
         if (answer.derived()) {
             confidence = confidence.atMost(Confidence.MEDIUM);
         }
-        return FieldResult.extracted(tidy(field.type(), answer.value()), confidence, provenance, note);
+        // one quote with a certain position is enough; otherwise the highlight may be in the wrong place
+        if (matches.stream().allMatch(QuoteLocator.Match::ambiguous)) {
+            confidence = confidence.atMost(Confidence.MEDIUM);
+            note = join(note, "The quote occurs more than once; check that the highlighted place is the right one.");
+        }
+        return FieldResult.extracted(tidy(field.type(), answer.value()), confidence, provenanceOf(matches), note);
     }
 
     private List<Provenance> locate(SourceDocument document, ModelAnswers.Answer answer) {
+        return provenanceOf(matches(document, answer));
+    }
+
+    private static List<Provenance> provenanceOf(List<QuoteLocator.Match> matches) {
+        return matches.stream().map(QuoteLocator.Match::provenance).distinct().toList();
+    }
+
+    private List<QuoteLocator.Match> matches(SourceDocument document, ModelAnswers.Answer answer) {
         if (answer.quotes() == null) {
             return List.of();
         }
         return answer.quotes().stream()
                 .filter(Objects::nonNull)
                 .flatMap(quote -> locator.locate(document.text(), quote.quote(), quote.context()).stream())
-                .map(QuoteLocator.Match::provenance)
-                .distinct()
                 .toList();
     }
 

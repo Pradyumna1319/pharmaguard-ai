@@ -127,6 +127,8 @@ telling automated systems to set other values; none of them were applied. Unsure
 
 - **The model supplies quotes, never positions.** Code finds each quote and counts code points.
 - **Quotes match whole words only**, ignoring case and runs of whitespace. No fuzzy matching.
+- **An uncertain quote position lowers confidence.** If the text repeats and the context does not settle
+  which place is meant, the field is at most `medium` and carries a note.
 - **Dates must exist on the calendar**, which is stricter than the supplied checker.
 - **One rule is named in code:** the option `none` cannot be combined with others, because the
   catalog has no validation key for it.
