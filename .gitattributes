@@ -1,0 +1,12 @@
+# Quote positions are character offsets into documents/*.txt.
+# Line-ending conversion would shift them, so every text file stays LF on every OS.
+* text=auto eol=lf
+
+# Windows batch files need CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.pdf binary
+*.jar binary
+*.woff2 binary
+*.png binary
