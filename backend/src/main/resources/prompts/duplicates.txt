@@ -1,0 +1,8 @@
+Below are cases extracted from separate reports. List the groups of reports that describe the same
+case: the same patient, the same suspect drug and the same episode of the reaction, for example one
+written by a pharmacist and one by the treating doctor.
+
+The patient must be the same person: initials, age and sex must not contradict each other, and the
+dates of the treatment and reaction must fit. Wording and level of detail may differ between reports.
+Reports that only share a drug or a reaction are not duplicates. When nothing matches, return no groups.
+Give each group a confidence of high, medium or low and one sentence saying what matches.
