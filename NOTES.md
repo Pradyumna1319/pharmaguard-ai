@@ -173,11 +173,104 @@ rerun with `gpt-6-luna` to have one model behind every output. The first Gemini 
 quoted only "mg" for dose units, which is too short to count, so the unit was dropped. A quote that is
 too short is now widened to the sentence the model gave with it.
 
+## Future scope
+
+**Model calls today:** a 180 s timeout per request, up to 5 tries for rate limits, server errors and
+network failures, waits that start at 5 s and double (or the delay the service asks for), an immediate
+stop when the quota is used up, and no second call for a request already recorded. The values are
+settings in `application.properties`.
+
+**Not built yet**
+- **Prompt caching.** Providers can reuse a repeated start of a prompt, which lowers cost and time.
+  The extraction prompt names the patient before the field instructions, so little of it repeats. It
+  would need the fixed instructions first, then the document, then the patient, and a new recording.
+- **Jitter on backoff**, so that parallel runs do not all retry at the same moment.
+- **A time budget per document**, so that repeated retries cannot hold up a run for long.
+- **A circuit breaker and a fallback provider** when one service is down, with the model recorded per
+  result so that a mixed run is visible.
+- **Token and cost totals per run** in the logs.
+
 ## AI tools used
 
-Claude Code, for analysing the assignment, planning, code and UI design.
+**Claude Code** (Anthropic), used from the terminal and the VS Code extension.
 
-### Prompt given to the AI for the UI design
+| Used for | How |
+|---|---|
+| Understanding the task | It read the brief, schema, checker and documents, and explained them back with the traps in each document |
+| Planning | I wrote a detailed implementation plan; it cross-checked the plan against the brief and merged the fixes into one |
+| Code and tests | It wrote the backend, the frontend and the tests, one milestone at a time |
+| UI design | A separate design agent produced wireframes and tokens, then a clickable HTML mockup, before any React |
+| Checking | It ran the tests, the checker and replay, and took screenshots of the screen |
+
+I set the direction and made the choices: provider and model, scope, building in steps, one quote per
+list field, adding review actions and duplicates, which UI behaviour to change, and what to publish.
+
+### Key prompts I gave
+
+Only the prompts that shaped the result, in order, with spelling tidied.
+
+**Understanding and planning**
+- "Please understand the code folder structure, task and schema. Explain to me what you understand, and ask if you have any question."
+- "Explain how we are going to use the catalog for the UI and the LLM call, and who provides the citations, the service or the AI. What folder structure is easy to maintain? Refer to the scoring section. We also need the case where the catalog is updated: it should work without any code change."
+- "What are the moving parts of this pipeline? On which factors does the accuracy depend? Can we use a model that provides the citations? Please check carefully."
+- "Java searches for the value in the document, but suppose the field value is decided by the LLM and the wording is different?"
+- "I have prepared this plan. Cross-check it carefully and tell me any conflicts or flaws." Then: "Merge properly. The main reference is my plan; where there is a conflict, take what suits best."
+
+### My first prompt: the implementation plan (summarised)
+
+It opened by asking the AI to act as a full-stack and LLM engineer, read every supplied file first,
+treat the assignment as the source of truth, and never hardcode answers for particular documents.
+
+**Backend**
+- Java 21, Spring Boot 3 and Maven as one modular application, with no database.
+- The catalog as the only source of field ids, types, options and rules: seven types, three
+  validation keys, and a new field working without a code change.
+- Case rules from the glossary: all four elements present, one case per patient, documents with
+  several cases or none.
+- Every field `extracted`, `unknown` or `conflict`, with a confidence; never guess.
+- The model supplies quotes but never positions; code finds each quote and counts code points.
+- Generic validation; a configurable provider behind an interface; keys from the environment;
+  document text treated as data, not instructions.
+- Timeouts, limited retries and rate-limit handling; every exchange recorded; replay without key or
+  network, including with a changed catalog.
+- The three REST endpoints, tests, and as stretch review actions and duplicate detection.
+
+**UI**
+- React 19 and TypeScript: a professional review dashboard for a pharmacovigilance reviewer, not a
+  generic admin screen.
+- Document list, source text and fields side by side, with a case selector.
+- Sections, labels, order and controls taken from the catalog, one control per type.
+- Selecting a field highlights its quotes and scrolls to them; document text is never rendered as HTML.
+- Confidence and status visible at a glance, not by colour alone, so risky fields are found quickly.
+- Loading, error and empty states, and a no-case screen that looks intentional.
+- As stretch: accept, reject and edit with progress, keyboard review, and clicking a quote to select
+  its field.
+
+**Where the result differs from that first prompt**
+- Plain CSS instead of Tailwind and shadcn/ui.
+- High confidence is neutral; green is kept for a reviewer's acceptance.
+- One quote per list field is required, not one per item.
+- No "case role" data was added to the catalog, so a changed catalog cannot break case detection.
+- Built in steps with explanations over three days, not in one run over two.
+
+### Later prompts
+
+**UI design**
+- "Before code, spin up another agent to create a mockup for the UI."
+- "We need to improve the look and feel of the UI to be more user friendly, but according to the requirement."
+- "If we click Edit then Accept and Reject are not needed. Handle the UI use cases properly based on the possibilities."
+
+**Building and reviewing**
+- "Create a submission folder, keep backend and frontend separate, and put everything they asked for in it."
+- "Is there anything in the requirement about editing a conflicting or any other field from the UI? Please implement that too. You created separate folders for the LLM providers; use one folder with proper file names."
+- "Have we considered the duplicate scenario?"
+- "Make these test cases generic so they don't fail when the catalog changes. Why must the API key be added again if it is already in `.env`?"
+- "Add proper logs so we can debug, but make sure no confidential data is logged."
+- "We only push to GitHub what we are asked, nothing extra."
+
+### The UI design prompt
+
+This is the brief Claude Code wrote for the design agent from my request above.
 
 > Design a UI mockup for the review screen of a take-home exercise. Read the assignment (Part 2 API,
 > Part 3 Review UI, stretch items, evaluation), the glossary, the field catalog, the output schema and
