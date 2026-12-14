@@ -23,7 +23,14 @@ public abstract class HttpLlmProvider implements LlmProvider {
 
     /** How to reach the service and how hard to try. */
     public record Settings(String baseUrl, String model, String apiKey, Duration timeout,
-                           Duration minInterval, int maxTries, Duration firstBackoff) {
+                           Duration minInterval, int maxTries, Duration firstBackoff,
+                           Double temperature, String reasoningEffort) {
+
+        /** Leaves temperature and reasoning effort to the provider's defaults. */
+        public Settings(String baseUrl, String model, String apiKey, Duration timeout,
+                        Duration minInterval, int maxTries, Duration firstBackoff) {
+            this(baseUrl, model, apiKey, timeout, minInterval, maxTries, firstBackoff, null, null);
+        }
     }
 
     /** Waiting is injected so that tests do not sleep. */

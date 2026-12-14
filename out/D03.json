@@ -9,7 +9,8 @@
       "label" : "45-year-old male",
       "fields" : {
         "patient_initials" : {
-          "status" : "unknown"
+          "status" : "unknown",
+          "note" : "The patient's initials are withheld."
         },
         "patient_age_years" : {
           "status" : "extracted",
@@ -41,16 +42,16 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Ibuprofen 400 mg tablets",
-              "start" : 355,
-              "end" : 379
+              "quote" : "reaction related to ibuprofen - probable",
+              "start" : 1092,
+              "end" : 1132
             }
           ]
         },
         "suspect_drug_dose_value" : {
           "status" : "extracted",
           "value" : 400,
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "Ibuprofen 400 mg tablets, one tablet by mouth three times a day with food",
@@ -65,9 +66,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Ibuprofen 400 mg tablets",
+              "quote" : "Ibuprofen 400 mg tablets, one tablet by mouth three times a day with food",
               "start" : 355,
-              "end" : 379
+              "end" : 428
             }
           ]
         },
@@ -77,9 +78,9 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "one tablet by mouth",
+              "quote" : "one tablet by mouth three times a day with food",
               "start" : 381,
-              "end" : 400
+              "end" : 428
             }
           ]
         },
@@ -93,15 +94,16 @@
               "start" : 471,
               "end" : 500
             }
-          ]
+          ],
+          "note" : "The report dates are given with the day first; the report also writes 15/05/2026 as 15 May 2026."
         },
         "event_terms" : {
           "status" : "extracted",
           "value" : [
-            "upper gastrointestinal bleed",
+            "upper gastrointestinal haemorrhage",
             "duodenal ulcer"
           ],
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "an upper gastrointestinal bleed from a duodenal ulcer was confirmed by endoscopy",
@@ -120,7 +122,8 @@
               "start" : 541,
               "end" : 607
             }
-          ]
+          ],
+          "note" : "Date normalized using the report's day-first date convention."
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -154,9 +157,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Advanced Nurse Practitioner",
-              "start" : 199,
-              "end" : 226
+              "quote" : "Reporter: Sarah Ellison, Advanced Nurse Practitioner (independent prescriber)",
+              "start" : 174,
+              "end" : 251
             }
           ]
         },
@@ -178,11 +181,12 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "United Kingdom",
-              "start" : 115,
+              "quote" : "Stockport, Greater Manchester, United Kingdom",
+              "start" : 84,
               "end" : 129
             }
-          ]
+          ],
+          "note" : "United Kingdom converted to ISO 3166-1 alpha-2 code GB."
         },
         "concomitant_drugs" : {
           "status" : "extracted",

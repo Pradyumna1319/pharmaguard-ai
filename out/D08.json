@@ -26,9 +26,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "age 72 years at the time of the events described below",
-              "start" : 767,
-              "end" : 821
+              "quote" : "Date of birth: 1953 (age 72 years at the time of the events described below)",
+              "start" : 746,
+              "end" : 822
             }
           ]
         },
@@ -50,24 +50,23 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Methotrexate was started by the rheumatology service",
-              "start" : 1869,
-              "end" : 1921
+              "quote" : "Methotrexate toxicity with pancytopenia, severe oral mucositis and neutropenic sepsis",
+              "start" : 5603,
+              "end" : 5688
             }
           ]
         },
         "suspect_drug_dose_value" : {
           "status" : "extracted",
           "value" : 20,
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "increased the dose of methotrexate to 20 mg orally once weekly from that date",
               "start" : 2482,
               "end" : 2559
             }
-          ],
-          "note" : "The reaction began after the 2 March 2026 dose increase."
+          ]
         },
         "suspect_drug_dose_unit" : {
           "status" : "extracted",
@@ -75,9 +74,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "20 mg orally once weekly",
-              "start" : 2520,
-              "end" : 2544
+              "quote" : "increased the dose of methotrexate to 20 mg orally once weekly from that date",
+              "start" : 2482,
+              "end" : 2559
             }
           ]
         },
@@ -87,9 +86,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Methotrexate 2.5 mg tablets (oral)",
-              "start" : 1832,
-              "end" : 1866
+              "quote" : "20 mg orally once weekly",
+              "start" : 2520,
+              "end" : 2544
             }
           ]
         },
@@ -99,8 +98,8 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "started by the rheumatology service on 7 October 2025",
-              "start" : 1886,
+              "quote" : "Methotrexate was started by the rheumatology service on 7 October 2025",
+              "start" : 1869,
               "end" : 1939
             }
           ]
@@ -110,9 +109,7 @@
           "value" : [
             "pancytopenia",
             "oral mucositis",
-            "neutropenic sepsis",
-            "pneumonia",
-            "septic shock"
+            "neutropenic sepsis"
           ],
           "confidence" : "high",
           "provenance" : [
@@ -120,11 +117,6 @@
               "quote" : "pancytopenia, severe oral mucositis and neutropenic sepsis",
               "start" : 5630,
               "end" : 5688
-            },
-            {
-              "quote" : "Bilateral pneumonia with septic shock",
-              "start" : 10245,
-              "end" : 10282
             }
           ]
         },
@@ -139,7 +131,7 @@
               "end" : 10991
             }
           ],
-          "note" : "The report states the onset was 'on or about' this date."
+          "note" : "Reported as on or about 19 March 2026; normalized to an ISO date."
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -163,19 +155,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Death                          Yes",
+              "quote" : "Death                          Yes\n  Life-threatening               Yes\n  Hospitalisation                Yes (admitted 24 March 2026, died in hospital 30 March 2026)",
               "start" : 10535,
-              "end" : 10569
-            },
-            {
-              "quote" : "Life-threatening               Yes",
-              "start" : 10572,
-              "end" : 10606
-            },
-            {
-              "quote" : "Hospitalisation                Yes",
-              "start" : 10609,
-              "end" : 10643
+              "end" : 10700
             }
           ]
         },
@@ -206,7 +188,7 @@
         "country" : {
           "status" : "extracted",
           "value" : "NZ",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "Wellington, New Zealand",
@@ -245,8 +227,7 @@
               "start" : 3385,
               "end" : 3449
             }
-          ],
-          "note" : "Zoledronic acid is not included because the report states its last infusion was in August 2025."
+          ]
         }
       }
     }

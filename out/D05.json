@@ -11,7 +11,7 @@
         "patient_initials" : {
           "status" : "extracted",
           "value" : "DL",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "Initials: D.L.",
@@ -29,12 +29,12 @@
               "end" : 288
             },
             {
-              "quote" : "45-year-old gentleman",
-              "start" : 756,
-              "end" : 777
+              "quote" : "This 45-year-old gentleman was commenced on clozapine in February 2026",
+              "start" : 751,
+              "end" : 821
             }
           ],
-          "note" : "Conflicting ages stated: 54 and 45."
+          "note" : "Competing values: 54 years; 45 years."
         },
         "patient_sex" : {
           "status" : "extracted",
@@ -54,9 +54,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "causally related to clozapine",
-              "start" : 1847,
-              "end" : 1876
+              "quote" : "Agranulocytosis with neutropenic fever, causally related to clozapine (certain).",
+              "start" : 1807,
+              "end" : 1887
             }
           ]
         },
@@ -90,8 +90,8 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "300 mg orally once daily at night",
-              "start" : 401,
+              "quote" : "Current dose 300 mg orally once daily at night",
+              "start" : 388,
               "end" : 434
             }
           ]
@@ -99,14 +99,15 @@
         "suspect_drug_start_date" : {
           "status" : "extracted",
           "value" : "2026-02-09",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "Date started: 9 February 2026",
               "start" : 460,
               "end" : 489
             }
-          ]
+          ],
+          "note" : "Converted the stated date to ISO 8601 format."
         },
         "event_terms" : {
           "status" : "extracted",
@@ -125,16 +126,16 @@
         },
         "event_onset_date" : {
           "status" : "extracted",
-          "value" : "2026-04-04",
+          "value" : "2026-04-06",
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "The patient reported a sore throat and fever of 38.6 degrees Celsius for two days.",
-              "start" : 1162,
-              "end" : 1244
+              "quote" : "At the week 9 visit on 6 April 2026 the absolute neutrophil count was 0.3 x 10^9/L",
+              "start" : 1046,
+              "end" : 1128
             }
           ],
-          "note" : "Calculated as two days before the 6 April 2026 visit. The date is not written in the quoted text, so it was worked out."
+          "note" : "The date of the first reported reaction findings is converted to ISO 8601 format."
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -146,7 +147,8 @@
               "start" : 1645,
               "end" : 1695
             }
-          ]
+          ],
+          "note" : "Improving at the time of the report indicates recovering."
         },
         "seriousness_criteria" : {
           "status" : "extracted",
@@ -157,13 +159,8 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Life-threatening: Yes",
+              "quote" : "Life-threatening: Yes\nHospitalisation: Yes",
               "start" : 1742,
-              "end" : 1763
-            },
-            {
-              "quote" : "Hospitalisation: Yes",
-              "start" : 1764,
               "end" : 1784
             }
           ]
@@ -183,14 +180,15 @@
         "report_date" : {
           "status" : "extracted",
           "value" : "2026-04-11",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "Report date: 11 April 2026",
               "start" : 159,
               "end" : 185
             }
-          ]
+          ],
+          "note" : "Converted the stated date to ISO 8601 format."
         },
         "country" : {
           "status" : "extracted",
@@ -202,22 +200,24 @@
               "start" : 49,
               "end" : 80
             }
-          ]
+          ],
+          "note" : "Converted Australia to its ISO 3166-1 alpha-2 code."
         },
         "concomitant_drugs" : {
           "status" : "extracted",
           "value" : [
-            "sodium valproate"
+            "sodium valproate",
+            "lorazepam"
           ],
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "Sodium valproate 500 mg orally twice daily (since 2021).",
+              "quote" : "Sodium valproate 500 mg orally twice daily (since 2021).\nLorazepam 1 mg orally at night as required.",
               "start" : 553,
-              "end" : 609
+              "end" : 653
             }
           ],
-          "note" : "Lorazepam is listed as required, but the report does not establish that it was being taken when the reaction started."
+          "note" : "Listed as other medicines; the report does not confirm whether as-needed lorazepam was taken when the reaction started."
         }
       }
     }

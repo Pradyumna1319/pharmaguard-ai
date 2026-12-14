@@ -11,12 +11,12 @@
         "patient_initials" : {
           "status" : "extracted",
           "value" : "JTO",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Patient: Mr J.T.O.",
+              "quote" : "Patient: Mr J.T.O.          Age: 67 years          Sex: Male",
               "start" : 44,
-              "end" : 62
+              "end" : 104
             }
           ]
         },
@@ -62,9 +62,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Atorvastatin 40 mg orally once daily at night",
+              "quote" : "Atorvastatin 40 mg orally once daily at night was started by his general practitioner on 20 November 2025 for primary prevention.",
               "start" : 537,
-              "end" : 582
+              "end" : 666
             }
           ]
         },
@@ -74,9 +74,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Atorvastatin 40 mg orally once daily at night",
+              "quote" : "Atorvastatin 40 mg orally once daily at night was started by his general practitioner on 20 November 2025 for primary prevention.",
               "start" : 537,
-              "end" : 582
+              "end" : 666
             }
           ]
         },
@@ -86,21 +86,21 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Atorvastatin 40 mg orally once daily at night",
+              "quote" : "Atorvastatin 40 mg orally once daily at night was started by his general practitioner on 20 November 2025 for primary prevention.",
               "start" : 537,
-              "end" : 582
+              "end" : 666
             }
           ]
         },
         "suspect_drug_start_date" : {
           "status" : "extracted",
           "value" : "2025-11-20",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "was started by his general practitioner on 20 November 2025",
-              "start" : 583,
-              "end" : 642
+              "quote" : "Atorvastatin 40 mg orally once daily at night was started by his general practitioner on 20 November 2025 for primary prevention.",
+              "start" : 537,
+              "end" : 666
             }
           ]
         },
@@ -129,7 +129,7 @@
               "end" : 1280
             }
           ],
-          "note" : "The onset date is stated as approximate."
+          "note" : "The report gives the onset date as approximate."
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -163,16 +163,16 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Consultant: Dr A. Mensah, Hepatology",
-              "start" : 173,
-              "end" : 209
+              "quote" : "Consultant Hepatologist",
+              "start" : 1723,
+              "end" : 1746
             }
           ]
         },
         "report_date" : {
           "status" : "extracted",
           "value" : "2026-02-02",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "Report prepared: 2 February 2026",
@@ -202,8 +202,8 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "managed with metformin 1000 mg orally twice daily for the last six years, and hypertension managed with amlodipine 5 mg orally once daily.",
-              "start" : 398,
+              "quote" : "Mr J.T.O. has type 2 diabetes mellitus, managed with metformin 1000 mg orally twice daily for the last six years, and hypertension managed with amlodipine 5 mg orally once daily.",
+              "start" : 358,
               "end" : 536
             },
             {

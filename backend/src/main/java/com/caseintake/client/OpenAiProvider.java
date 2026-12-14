@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.net.http.HttpRequest;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 /** The only class that knows OpenAI's wire format (the Responses API). */
@@ -39,6 +40,14 @@ public class OpenAiProvider extends HttpLlmProvider {
     protected JsonNode requestBody(LlmRequest request) {
         // store=false: the report is not kept by the service for later retrieval
         ObjectNode body = mapper.createObjectNode().put("model", settings.model()).put("store", false);
+        // requests with the same key and the same opening text are more likely to reuse the cache
+        body.put("prompt_cache_key", "case-intake-" + request.key().stage().name().toLowerCase(Locale.ROOT));
+        if (settings.temperature() != null) {
+            body.put("temperature", settings.temperature());
+        }
+        if (settings.reasoningEffort() != null && !settings.reasoningEffort().isBlank()) {
+            body.putObject("reasoning").put("effort", settings.reasoningEffort());
+        }
         ArrayNode input = body.putArray("input");
         input.addObject().put("role", "system").put("content", request.system());
         input.addObject().put("role", "user").put("content", request.prompt());

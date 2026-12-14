@@ -14,9 +14,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "The patient is Mrs E.W.",
+              "quote" : "The patient is Mrs E.W., born 1944",
               "start" : 357,
-              "end" : 380
+              "end" : 391
             }
           ]
         },
@@ -35,11 +35,11 @@
         "patient_sex" : {
           "status" : "extracted",
           "value" : "female",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Mrs E.W.",
-              "start" : 372,
+              "quote" : "The patient is Mrs E.W.",
+              "start" : 357,
               "end" : 380
             }
           ]
@@ -74,20 +74,20 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "digoxin 0.25 mg once daily",
-              "start" : 519,
-              "end" : 545
+              "quote" : "the prescribed dose is digoxin 0.25 mg once daily by mouth",
+              "start" : 496,
+              "end" : 554
             }
           ]
         },
         "suspect_drug_route" : {
           "status" : "extracted",
           "value" : "oral",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "once daily by mouth",
-              "start" : 535,
+              "quote" : "0.25 mg once daily by mouth",
+              "start" : 527,
               "end" : 554
             }
           ]
@@ -111,15 +111,14 @@
             "dizziness",
             "bradycardia"
           ],
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "her mother had been feeling very nauseous and dizzy for three days and that her pulse was \"very slow\". We measured a heart rate of 41 beats per minute",
-              "start" : 963,
+              "quote" : "had been feeling very nauseous and dizzy for three days and that her pulse was \"very slow\". We measured a heart rate of 41 beats per minute",
+              "start" : 974,
               "end" : 1113
             }
-          ],
-          "note" : "Nausea and dizziness are directly reported; bradycardia is derived from the report of a very slow pulse and measured heart rate of 41 beats per minute."
+          ]
         },
         "event_onset_date" : {
           "status" : "extracted",
@@ -127,17 +126,17 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "feeling very nauseous and dizzy for three days",
-              "start" : 983,
+              "quote" : "On 16 February 2026 the patient's daughter came to the pharmacy and told us her mother had been feeling very nauseous and dizzy for three days",
+              "start" : 887,
               "end" : 1029
             }
           ],
-          "note" : "Computed as three days before 16 February 2026. The date is not written in the quoted text, so it was worked out."
+          "note" : "Calculated as three days before 16 February 2026. The date is not written in the quoted text, so it was worked out."
         },
         "event_outcome" : {
           "status" : "extracted",
           "value" : "recovered",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "the heart rate has returned to normal and that her mother is back home and feeling well",
@@ -148,7 +147,7 @@
         },
         "seriousness_criteria" : {
           "status" : "unknown",
-          "note" : "The report does not establish whether an inpatient admission occurred or state any other seriousness criterion."
+          "note" : "The report says the drug was stopped in hospital but does not establish whether the patient was admitted or only seen in the emergency department."
         },
         "reporter_type" : {
           "status" : "extracted",
@@ -180,11 +179,12 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "Freiburg, Germany",
-              "start" : 262,
+              "quote" : "in Freiburg, Germany",
+              "start" : 259,
               "end" : 279
             }
-          ]
+          ],
+          "note" : "Germany converted to ISO 3166-1 alpha-2 code."
         },
         "concomitant_drugs" : {
           "status" : "extracted",

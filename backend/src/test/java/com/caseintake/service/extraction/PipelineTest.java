@@ -82,7 +82,10 @@ public class PipelineTest {
         FieldResult signs = result.cases().get(0).fields().get("signs");
         assertThat(signs.provenance().get(0).quote()).isEqualTo("got a rash");
         assertThat(model.requests).hasSize(3);
-        assertThat(model.requests.get(2).prompt()).contains("- signs:").doesNotContain("- years:");
+        assertThat(model.requests.get(2).system()).contains("- signs:").doesNotContain("- years:");
+        // the fixed rules and field list go first, so the provider can reuse them; only the user part varies
+        assertThat(model.requests.get(1).system()).contains("- years:").doesNotContain("Ann");
+        assertThat(model.requests.get(1).prompt()).contains("Ann - the woman").doesNotContain("- years:");
     }
 
     @Test

@@ -39,7 +39,7 @@ public class PipelineRunnerTest {
         var settings = new PipelineProperties(RepositoryFiles.frozenCatalog(), documents, null,
                 folder.resolve("out"), folder.resolve("fixtures"),
                 RepositoryFiles.path("schema/extraction.schema.json"), folder.resolve("reviews"),
-                "test", "model", "", "", null, null, 1, null);
+                "test", "model", "", "", null, null, 1, null, null, null);
         var pipeline = mock(ExtractionPipeline.class);
         when(pipeline.extractDocument(any(), any(), any())).thenThrow(new QuotaExhaustedException("no allowance left"));
         var runner = new PipelineRunner(settings, new CatalogLoader(), new DocumentReader(), pipeline,

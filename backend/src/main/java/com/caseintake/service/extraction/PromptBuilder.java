@@ -27,17 +27,23 @@ public class PromptBuilder {
         return caseSearch + "\n" + wrapAsData(document);
     }
 
-    public String extractionPrompt(SourceDocument document, FieldCatalog catalog, String patient,
-                          List<FieldDefinition> fields) {
+    /**
+     * The extraction rules and the field list, sent with the system prompt. They are the same for every
+     * document, so keeping them ahead of anything that varies lets the provider reuse them from its cache.
+     */
+    public String extractionSystemPrompt(FieldCatalog catalog, List<FieldDefinition> fields) {
         String described = fields.stream().map(field -> describeField(catalog, field)).collect(Collectors.joining("\n"));
-        return extract.formatted(patient, described) + "\n" + wrapAsData(document);
+        return system + "\n" + extract.formatted(described);
+    }
+
+    public String extractionPrompt(SourceDocument document, String patient) {
+        return "The patient to extract, and no other:\n" + patient + "\n\n" + wrapAsData(document);
     }
 
     /** Sent when quotes from the first answer were not found in the document. */
-    public String quoteRetryPrompt(SourceDocument document, FieldCatalog catalog, String patient,
-                         List<FieldDefinition> fields) {
+    public String quoteRetryPrompt(SourceDocument document, String patient) {
         return "Some quotes you gave before are not in the document. Answer these fields again and copy "
-                + "every quote character for character.\n\n" + extractionPrompt(document, catalog, patient, fields);
+                + "every quote character for character.\n\n" + extractionPrompt(document, patient);
     }
 
     private String describeField(FieldCatalog catalog, FieldDefinition field) {

@@ -57,7 +57,8 @@ public class ExtractionPipeline {
         }
         ModelCalls caseSearchCalls = new ModelCalls(document, CallKey.Stage.FIND_CASES, 0, provider);
         Reply<ModelAnswers.CaseSearch> search = caseSearchCalls
-                .askModel(prompts.caseSearchPrompt(document), schemas.caseSearchSchema(), ModelAnswers.CaseSearch.class)
+                .askModel(prompts.systemPrompt(), prompts.caseSearchPrompt(document), schemas.caseSearchSchema(),
+                        ModelAnswers.CaseSearch.class)
                 .orElseThrow(() -> missingRecording(document));
         List<ModelAnswers.Patient> patients = Optional.ofNullable(search.answer().patients()).orElse(List.of());
         CaseDetector.Detection detection = detector.detect(patients);
@@ -78,7 +79,8 @@ public class ExtractionPipeline {
         String who = patient.label() + " - " + patient.description();
         List<FieldDefinition> fields = catalog.fields();
         Map<String, ModelAnswers.Answer> answers = new HashMap<>(calls
-                .askModel(prompts.extractionPrompt(document, catalog, who, fields), schemas.extractionSchema(fields),
+                .askModel(prompts.extractionSystemPrompt(catalog, fields), prompts.extractionPrompt(document, who),
+                        schemas.extractionSchema(fields),
                         ModelAnswers.Extraction.class)
                 .map(reply -> answersOf(reply.answer()))
                 .orElseThrow(() -> missingRecording(document)));
@@ -90,7 +92,8 @@ public class ExtractionPipeline {
             LOG.info("{} case {}: asking again for quotes of {}", document.id(), index,
                     unquoted.stream().map(FieldDefinition::id).toList());
             Map<String, ModelAnswers.Answer> second = calls
-                    .askModel(prompts.quoteRetryPrompt(document, catalog, who, unquoted), schemas.extractionSchema(unquoted),
+                    .askModel(prompts.extractionSystemPrompt(catalog, unquoted), prompts.quoteRetryPrompt(document, who),
+                            schemas.extractionSchema(unquoted),
                             ModelAnswers.Extraction.class)
                     .map(reply -> answersOf(reply.answer()))
                     .orElse(Map.of());
@@ -143,12 +146,12 @@ public class ExtractionPipeline {
             this.provider = provider;
         }
 
-        <T> Optional<Reply<T>> askModel(String prompt, JsonNode schema, Class<T> type) {
+        <T> Optional<Reply<T>> askModel(String system, String prompt, JsonNode schema, Class<T> type) {
             String problem = null;
             for (int read = 0; read < READ_TRIES; read++) {
                 CallKey key = new CallKey(document.id(), stage, caseIndex, ++attempt);
                 Optional<LlmResponse> response = provider.complete(
-                        new LlmRequest(key, document.sha256(), prompts.systemPrompt(), prompt, schema));
+                        new LlmRequest(key, document.sha256(), system, prompt, schema));
                 if (response.isEmpty()) {
                     return Optional.empty();
                 }

@@ -27,7 +27,8 @@ public class PipelineConfiguration {
     @ConditionalOnProperty(name = "app.mode", havingValue = "extract")
     public LlmProvider liveProvider(PipelineProperties settings) {
         var connection = new HttpLlmProvider.Settings(settings.baseUrl(), settings.model(), settings.apiKey(),
-                settings.timeout(), settings.minInterval(), settings.maxTries(), settings.firstBackoff());
+                settings.timeout(), settings.minInterval(), settings.maxTries(), settings.firstBackoff(),
+                settings.temperature(), settings.reasoningEffort());
         LlmProvider live = switch (settings.provider()) {
             case "gemini" -> new GeminiProvider(connection, Thread::sleep);
             case "openai" -> new OpenAiProvider(connection, Thread::sleep);

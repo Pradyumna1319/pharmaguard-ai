@@ -2,6 +2,8 @@ package com.caseintake.client;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.caseintake.model.llm.CallKey;
+import com.caseintake.model.llm.LlmRequest;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -25,6 +27,26 @@ public class OpenAiProviderTest {
                 Duration.ofSeconds(1), Duration.ZERO, 1, Duration.ZERO), duration -> { });
 
         assertThat(provider.isQuotaExhausted(error)).isEqualTo(spent);
+    }
+
+    @Test
+    public void sendsTemperatureAndReasoningEffortOnlyWhenSet() {
+        var request = new LlmRequest(new CallKey("D1", CallKey.Stage.EXTRACT, 0, 1), "hash", "system", "prompt",
+                new ObjectMapper().createObjectNode().put("type", "object"));
+
+        JsonNode unset = provider(null, null).requestBody(request);
+        JsonNode set = provider(0.0, "none").requestBody(request);
+
+        assertThat(unset.has("temperature")).isFalse();
+        assertThat(unset.has("reasoning")).isFalse();
+        assertThat(unset.path("prompt_cache_key").asText()).isEqualTo("case-intake-extract");
+        assertThat(set.path("temperature").asDouble(-1)).isZero();
+        assertThat(set.at("/reasoning/effort").asText()).isEqualTo("none");
+    }
+
+    private static OpenAiProvider provider(Double temperature, String effort) {
+        return new OpenAiProvider(new HttpLlmProvider.Settings("http://unused", "m", "k", Duration.ofSeconds(1),
+                Duration.ZERO, 1, Duration.ZERO, temperature, effort), duration -> { });
     }
 
     @Test

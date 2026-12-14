@@ -1,5 +1,4 @@
-Return every field listed below for this one patient only:
-%s
+Return every field listed below for one patient only. That patient is named in the next message.
 
 Rules for every field
 - status "extracted": give value, confidence and at least one quote.

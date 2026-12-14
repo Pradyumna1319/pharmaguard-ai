@@ -10,7 +10,7 @@
       "fields" : {
         "patient_initials" : {
           "status" : "unknown",
-          "note" : "Only the first name, Jenna, is given in the report; the email address does not establish stated patient initials."
+          "note" : "The report gives only the first name Jenna; the email address does not state the patient's full name."
         },
         "patient_age_years" : {
           "status" : "extracted",
@@ -18,9 +18,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "I'm a 38 year old woman",
+              "quote" : "I'm a 38 year old woman from Columbus, Ohio.",
               "start" : 342,
-              "end" : 365
+              "end" : 386
             }
           ]
         },
@@ -30,9 +30,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "38 year old woman",
-              "start" : 348,
-              "end" : 365
+              "quote" : "I'm a 38 year old woman from Columbus, Ohio.",
+              "start" : 342,
+              "end" : 386
             }
           ]
         },
@@ -42,8 +42,8 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "side effects from the paroxetine your company makes",
-              "start" : 231,
+              "quote" : "I've been having really bad side effects from the paroxetine your company makes",
+              "start" : 203,
               "end" : 282
             }
           ]
@@ -54,9 +54,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "paroxetine 20 mg, one tablet every morning",
-              "start" : 407,
-              "end" : 449
+              "quote" : "My doctor put me on paroxetine 20 mg, one tablet every morning, for anxiety.",
+              "start" : 387,
+              "end" : 463
             }
           ]
         },
@@ -66,9 +66,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "paroxetine 20 mg",
-              "start" : 407,
-              "end" : 423
+              "quote" : "My doctor put me on paroxetine 20 mg, one tablet every morning, for anxiety.",
+              "start" : 387,
+              "end" : 463
             }
           ]
         },
@@ -78,11 +78,12 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "one tablet every morning",
-              "start" : 425,
-              "end" : 449
+              "quote" : "My doctor put me on paroxetine 20 mg, one tablet every morning, for anxiety.",
+              "start" : 387,
+              "end" : 463
             }
-          ]
+          ],
+          "note" : "Oral route inferred from taking a tablet."
         },
         "suspect_drug_start_date" : {
           "status" : "extracted",
@@ -90,9 +91,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "started it on March 30th, 2026",
-              "start" : 497,
-              "end" : 527
+              "quote" : "I picked up the prescription and started it on March 30th, 2026.",
+              "start" : 464,
+              "end" : 528
             }
           ]
         },
@@ -105,32 +106,43 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "I basically stopped sleeping. I'm getting maybe two or three hours a night.",
-              "start" : 615,
+              "quote" : "About a week and a half in I basically stopped sleeping. I'm getting maybe two or three hours a night.",
+              "start" : 588,
               "end" : 690
             },
             {
-              "quote" : "I started having thoughts about not wanting to be alive",
-              "start" : 718,
-              "end" : 773
+              "quote" : "Then around the third week I started having thoughts about not wanting to be alive, which I have NEVER had before.",
+              "start" : 691,
+              "end" : 805
             }
-          ]
+          ],
+          "note" : "Clinical terms normalized from the reported symptoms."
         },
         "event_onset_date" : {
-          "status" : "unknown",
-          "note" : "The first reaction is timed only as “about a week and a half in,” which does not establish an exact calendar date."
+          "status" : "extracted",
+          "value" : "2026-04-10",
+          "confidence" : "low",
+          "provenance" : [
+            {
+              "quote" : "About a week and a half in I basically stopped sleeping.",
+              "start" : 588,
+              "end" : 644
+            }
+          ],
+          "note" : "Approximate date calculated from the stated start date and relative onset timing. The date is not written in the quoted text, so it was worked out."
         },
         "event_outcome" : {
           "status" : "extracted",
-          "value" : "not_recovered",
+          "value" : "recovering",
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "the dark thoughts are still there",
-              "start" : 1179,
-              "end" : 1212
+              "quote" : "The sleep is a little better but the dark thoughts are still there.",
+              "start" : 1146,
+              "end" : 1213
             }
-          ]
+          ],
+          "note" : "Symptoms were ongoing at the time of the report, with some improvement in sleep."
         },
         "seriousness_criteria" : {
           "status" : "extracted",
@@ -140,9 +152,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "they admitted me to the hospital's psychiatric unit for two nights",
+              "quote" : "they admitted me to the hospital's psychiatric unit for two nights, April 24th to April 26th.",
               "start" : 898,
-              "end" : 964
+              "end" : 991
             }
           ]
         },
@@ -152,11 +164,17 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "I'm writing because I've been having really bad side effects",
+              "quote" : "I'm a 38 year old woman from Columbus, Ohio.",
+              "start" : 342,
+              "end" : 386
+            },
+            {
+              "quote" : "I'm writing because I've been having really bad side effects from the paroxetine your company makes",
               "start" : 183,
-              "end" : 243
+              "end" : 282
             }
-          ]
+          ],
+          "note" : "The report is written in the patient's first person."
         },
         "report_date" : {
           "status" : "extracted",
@@ -176,11 +194,12 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "Columbus, Ohio",
-              "start" : 371,
-              "end" : 385
+              "quote" : "I'm a 38 year old woman from Columbus, Ohio.",
+              "start" : 342,
+              "end" : 386
             }
-          ]
+          ],
+          "note" : "Country code inferred from Columbus, Ohio."
         },
         "concomitant_drugs" : {
           "status" : "extracted",
@@ -190,9 +209,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "a daily multivitamin",
-              "start" : 565,
-              "end" : 585
+              "quote" : "I'm not taking anything else except a daily multivitamin.",
+              "start" : 529,
+              "end" : 586
             }
           ]
         }

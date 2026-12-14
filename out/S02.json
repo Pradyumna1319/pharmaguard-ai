@@ -14,9 +14,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "initials E.W.",
-              "start" : 310,
-              "end" : 323
+              "quote" : "(initials E.W.)",
+              "start" : 309,
+              "end" : 324
             }
           ]
         },
@@ -26,8 +26,8 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "an 81-year-old female patient",
-              "start" : 279,
+              "quote" : "81-year-old female patient",
+              "start" : 282,
               "end" : 308
             }
           ]
@@ -38,8 +38,8 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "81-year-old female patient",
-              "start" : 282,
+              "quote" : "female patient",
+              "start" : 294,
               "end" : 308
             }
           ]
@@ -116,8 +116,7 @@
               "start" : 249,
               "end" : 275
             }
-          ],
-          "note" : "The report names digoxin toxicity as the reaction; manifestations are not listed separately."
+          ]
         },
         "event_onset_date" : {
           "status" : "extracted",
@@ -129,8 +128,7 @@
               "start" : 585,
               "end" : 680
             }
-          ],
-          "note" : "The report gives an approximate onset date."
+          ]
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -192,8 +190,7 @@
               "start" : 70,
               "end" : 99
             }
-          ],
-          "note" : "ISO 3166-1 alpha-2 code for Germany."
+          ]
         },
         "concomitant_drugs" : {
           "status" : "extracted",

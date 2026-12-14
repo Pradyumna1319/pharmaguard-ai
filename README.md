@@ -70,6 +70,10 @@ The committed `out/` and `fixtures/` were produced with **OpenAI `gpt-6-luna`**.
 (`gemini-3.8-flash`) is also supported. OpenAI is the default; `--spring.profiles.active=gemini`
 switches. It is configuration only; limits and paths are in `application.properties`.
 
+Temperature and reasoning effort use the provider's defaults. To set them for OpenAI, add `--pipeline.temperature=0
+--pipeline.reasoning-effort=none` (temperature is only accepted with reasoning off). Use an empty fixtures folder when
+changing them, or saved answers are reused.
+
 ## Run the pipeline with a key
 
 Copy `.env.example` to `.env` and fill in the key, or set it in the terminal as below. `.env` is

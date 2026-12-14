@@ -37,14 +37,15 @@
         "patient_sex" : {
           "status" : "extracted",
           "value" : "female",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "Mrs P.R.D.",
+              "quote" : "Mrs P.R.D., 29 years old",
               "start" : 405,
-              "end" : 415
+              "end" : 429
             }
-          ]
+          ],
+          "note" : "Inferred from the title “Mrs.”"
         },
         "suspect_drug_name" : {
           "status" : "extracted",
@@ -131,7 +132,7 @@
               "end" : 855
             }
           ],
-          "note" : "The date of presentation is used as the reaction onset date."
+          "note" : "The report gives the date she presented with the reaction; the first symptom onset is not separately dated."
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -150,14 +151,15 @@
           "value" : [
             "hospitalization"
           ],
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "Both patients remain in hospital at the time of this report.",
               "start" : 1665,
               "end" : 1725
             }
-          ]
+          ],
+          "note" : "Hospitalization is indicated, although the report does not explicitly state whether the maternal reaction caused or prolonged the inpatient stay."
         },
         "reporter_type" : {
           "status" : "extracted",
@@ -186,14 +188,15 @@
         "country" : {
           "status" : "extracted",
           "value" : "IN",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "Pune, Maharashtra, India",
               "start" : 66,
               "end" : 90
             }
-          ]
+          ],
+          "note" : "Converted India to ISO 3166-1 alpha-2 code."
         },
         "concomitant_drugs" : {
           "status" : "extracted",
@@ -234,12 +237,12 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "delivered at 38 weeks on 3 June 2026",
-              "start" : 1150,
+              "quote" : "was delivered at 38 weeks on 3 June 2026",
+              "start" : 1146,
               "end" : 1186
             }
           ],
-          "note" : "Newborn at the time of the reaction; age in completed years is 0. The number is not written in the quoted text, so it was converted or worked out."
+          "note" : "A newborn is 0 years old. The number is not written in the quoted text, so it was converted or worked out."
         },
         "patient_sex" : {
           "status" : "extracted",
@@ -267,19 +270,37 @@
         },
         "suspect_drug_dose_value" : {
           "status" : "unknown",
-          "note" : "The infant did not receive medicine himself; the mother's dose does not establish a dose taken by the infant."
+          "note" : "The maternal dose is reported, but the dose at the infant's reaction onset is not stated; sertraline had been withheld before the infant's birth."
         },
         "suspect_drug_dose_unit" : {
           "status" : "unknown",
-          "note" : "The infant did not receive medicine himself; the mother's dose does not establish a dose taken by the infant."
+          "note" : "The dose at the infant's reaction onset is not stated."
         },
         "suspect_drug_route" : {
-          "status" : "unknown",
-          "note" : "The report describes in-utero exposure but does not state a route of administration for the infant."
+          "status" : "extracted",
+          "value" : "oral",
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "sertraline 50 mg tablets orally once daily",
+              "start" : 442,
+              "end" : 484
+            }
+          ],
+          "note" : "Route is based on the mother's reported oral administration during the in-utero exposure."
         },
         "suspect_drug_start_date" : {
-          "status" : "unknown",
-          "note" : "The report gives the mother's treatment start date, but not the date the infant's in-utero exposure began."
+          "status" : "extracted",
+          "value" : "2025-10-14",
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "Treatment had been started by her psychiatrist on 14 October 2025, before conception",
+              "start" : 510,
+              "end" : 594
+            }
+          ],
+          "note" : "The reported maternal treatment start date is used for the in-utero exposure."
         },
         "event_terms" : {
           "status" : "extracted",
@@ -297,7 +318,7 @@
         },
         "event_onset_date" : {
           "status" : "unknown",
-          "note" : "The event is reported as developing within the first 24 hours after birth, but the birth time and onset time are not given, so the calendar date cannot be determined."
+          "note" : "The report says the reaction developed within the first 24 hours of life but does not establish the calendar date."
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -319,9 +340,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "remains under observation in the neonatal unit",
-              "start" : 1616,
-              "end" : 1662
+              "quote" : "Both patients remain in hospital at the time of this report.",
+              "start" : 1665,
+              "end" : 1725
             }
           ]
         },
@@ -331,9 +352,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Dr Meera Kulkarni, MD (Obstetrics)",
-              "start" : 1746,
-              "end" : 1780
+              "quote" : "Dr Sanjay Pathak, DM (Neonatology)",
+              "start" : 1781,
+              "end" : 1815
             }
           ]
         },
@@ -352,7 +373,7 @@
         "country" : {
           "status" : "extracted",
           "value" : "IN",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "Pune, Maharashtra, India",

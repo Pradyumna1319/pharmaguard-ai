@@ -21,5 +21,7 @@ public record PipelineProperties(
         Duration timeout,
         Duration minInterval,
         int maxTries,
-        Duration firstBackoff) {
+        Duration firstBackoff,
+        Double temperature,
+        String reasoningEffort) {
 }

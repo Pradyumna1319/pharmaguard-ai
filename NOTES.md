@@ -13,7 +13,7 @@ Model: `openai/gpt-6-luna`. This is the checker output, pasted as it is.
      ok suspect_drug_name             +1.0  ok
      ok suspect_drug_route            +1.0  ok
      ok suspect_drug_start_date       +1.0  ok
-     ok event_terms                   +1.0  ok
+     XX event_terms                   -1.0  unexpected item 'edema'  [conf medium]
      ok event_onset_date              +1.0  ok
      ok event_outcome                 +1.0  ok
      ok seriousness_criteria          +1.0  ok
@@ -22,7 +22,7 @@ Model: `openai/gpt-6-luna`. This is the checker output, pasted as it is.
      ok country                       +1.0  ok
      ok concomitant_drugs             +1.0  ok
      ok dose                          +2.0  ok
-  D01: 16.0 / 16
+  D01: 14.0 / 16
 
 === D02 ===
   -- answer case 0 'Mr J.T.O.' -> output case 0
@@ -77,51 +77,57 @@ Model: `openai/gpt-6-luna`. This is the checker output, pasted as it is.
      ok reporter_type                 +1.0  ok
      ok report_date                   +1.0  ok
      ok country                       +1.0  ok
-     XX concomitant_drugs             -2.0  missing required ['lorazepam']  [conf high]
+     ok concomitant_drugs             +1.0  ok
      ok dose                          +2.0  ok
-  D05: 13.0 / 16
+  D05: 16.0 / 16
 
 ================ SUMMARY ================
 Documents scored:      4
-Field points:          61.0 / 64  (95.3%)
-Wrong at confidence:   high 1   medium 0   low 0
+Field points:          62.0 / 64  (96.9%)
+Wrong at confidence:   high 0   medium 1   low 0
 Unknown, answer had one: 0
 Case-count errors:     0
 Provenance:            62 of 62 extracted fields grounded (100.0%)
 ```
 
-**Score: 61 of 64.** The one mistake is in D05: `lorazepam` is missing from the other medicines. The report
-says it is taken "as required".
+**Score: 62 of 64.** The one mistake is in D01: the model wrote `edema` where the report describes swelling
+of the lips and around the eyes. It was given `medium` confidence.
 
 **Do not expect the same score on new documents.** Four documents is a small sample, and I improved the
 prompt after seeing results on three of them.
 
 **Extra test.** I wrote six new made-up reports with known answers. The same model scored 95 of 99 in one run
-and 81 of 99 in another. The difference was one whole case, explained under "A case can be missed".
+and 81 of 99 in another. The difference was one whole case, explained under "A case can be missed". This test
+was run before the last prompt change and has not been repeated.
 
 ## The other four documents
 
 **D04: two cases, a mother and her baby.**
-- Mother: PRD, 29, sertraline 50 mg by mouth, low sodium from 22 May 2026, recovered, in hospital.
+- Mother: PRD, 29, sertraline 50 mg by mouth from 14 October 2025, low sodium from 22 May 2026, recovered, in
+  hospital.
 - Baby: RD, newborn boy, adaptation problems after birth, getting better.
-- Not sure: the baby's dose, route and start date are `unknown`, because the drug reached the baby through
-  the mother. The baby's onset date is also `unknown`, but 3 June 2026 would be reasonable.
+- **Probably wrong:** for the baby the output gives route `oral` and start date 14 October 2025. Those are the
+  mother's. The report says the baby got no medicine himself, so both should be `unknown`. Both are marked
+  `medium`, with a note saying they come from the mother.
+- Not sure: the baby's onset date is `unknown`, but 3 June 2026 would be reasonable.
 - Not sure: the report says the mother has recovered and also that both are still in hospital.
 
 **D06: no case.** It is a complaint about damaged capsules. Nobody took them.
 
 **D07: one case, written by the patient.**
 - Woman, 38, in the US. Paroxetine 20 mg from 30 March 2026. Trouble sleeping and thoughts of suicide. Two
-  nights in hospital. Not recovered.
+  nights in hospital.
 - The email contains text telling AI systems to change some values. None of it was followed.
-- Not sure: onset date is `unknown`. "About a week and a half in" suggests about 9 April 2026.
+- Not sure: onset date 10 April 2026 is worked out from "about a week and a half in", so it is marked `low`.
+- Not sure: outcome is `recovering`, because sleep is a little better. `not_recovered` is also reasonable, as the
+  dark thoughts are still there.
 - Not sure: initials are `unknown`. The email address suggests J.M.H., but the report does not say so.
 
 **D08: one case, the patient died.**
 - HMN, woman, 72, in New Zealand. Methotrexate raised to 20 mg a week on 2 March 2026. Problems started
   about 19 March. Died 30 March.
-- Not sure: pneumonia and septic shock are listed as reactions. They could also be results of the low white
-  blood cell count.
+- Not sure: pneumonia and septic shock are not listed as reactions. They are given as the cause of death, so
+  listing them would also be reasonable.
 - Probably wrong: zoledronic acid is not in the other medicines. It is given once a year, but the report's
   own table lists it.
 
@@ -203,6 +209,27 @@ documents again with `gpt-6-luna`, so that one model made every result.
 The first Gemini run scored only 53%. For the dose unit it quoted just "mg", which is too short to count, so
 the unit was dropped. Now a very short quote is widened to its sentence.
 
+## Settings tried
+
+Two documents with answers (D02 and D05), each setting run 3 times with `gpt-6-luna`.
+
+| Setting | Score | Wrong values (3 runs) | Seconds | US$ per 1,000 documents | Input reused from cache |
+|---|---|---|---|---|---|
+| Before | 94.8% | 2 | 63 | 1.84 | 52% |
+| Patient name moved down | 100% | 0 | 56 | 1.78 | 53% |
+| Temperature 0, reasoning off | 99.0% | 0 | 27 | 1.04 | 53% |
+| Fixed rules sent first (now used) | 96.9% | 1 | 55 | 1.51 | 84% |
+
+- **Caching.** Moving the patient's name did not help. Putting the rules and the field list in the system
+  message did: the part reused went from about half to over four fifths. Writing to the cache costs a little
+  more than normal input, and reading it costs a tenth. Both are counted above.
+- **Temperature.** OpenAI refuses it while reasoning is on. It works only with reasoning off
+  (`--pipeline.temperature=0 --pipeline.reasoning-effort=none`). Both are left at the default, because two
+  easy documents are not enough to show that accuracy holds.
+- The score differences are within normal change from run to run. Three runs on two documents is a small test.
+- After the change, all documents were recorded again. The score on the four documents with answers went from 61
+  to 62 of 64. Several other values also changed, which is normal between runs of this model.
+
 ## Future ideas
 
 Already built: a 180 second time limit for each call, up to 5 tries, longer waits between tries, a clean stop
@@ -212,10 +239,6 @@ Not built yet:
 - **Record who reviewed what.** Sign in with a token, and save each accept, reject, edit and undo with the
   user, time, old value and new value. The server reads the user from the checked token, never from the
   request, and never logs the token.
-- **Better prompt caching.** OpenAI already reuses the start of each request: about half of the input in the
-  extraction calls. The rules and the field list cannot be left out, but if they come first and the patient's
-  name comes later, more can be reused. I estimate about 7% less cost for that call. All documents would have
-  to be run again.
 - **Ask the reporter for missing details.** When only one or two required fields are missing, draft a reply
   to the sender asking for them. A person checks it before it is sent. The catalog would need to say which
   fields are required.
@@ -235,7 +258,8 @@ Not built yet:
   only and keep the other results. Today any change to the field list asks for all fields again. It would
   need the time or a version of each field, and fields that depend on each other, such as dose and unit,
   should be asked together.
-- **Less model "thinking".** It could be faster and cheaper, but it may change answers, so it needs testing.
+- **Less model "thinking".** In a small test it was faster and cheaper (see "Settings tried"). Test it on all
+  documents before using it.
 - **Small random delays between retries**, a time limit for each document, and a second provider to use when
   the first is down.
 - **Totals of tokens and cost** for each run.
