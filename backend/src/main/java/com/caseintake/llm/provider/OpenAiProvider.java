@@ -9,9 +9,12 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.net.http.HttpRequest;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /** The only class that knows OpenAI's wire format (the Responses API). */
 public class OpenAiProvider extends HttpLlmProvider {
+
+    private static final Pattern DAILY_LIMIT = Pattern.compile("per day|\\((?:RPD|TPD)\\)", Pattern.CASE_INSENSITIVE);
 
     public OpenAiProvider(Settings settings, Pause pause) {
         super(settings, pause);
@@ -102,8 +105,10 @@ public class OpenAiProvider extends HttpLlmProvider {
         return new LlmResponse("openai/" + settings.model(), text.toString(), body);
     }
 
+    /** Spent credit has its own code; a daily limit looks like any rate limit except for its wording. */
     @Override
     protected boolean quotaUsedUp(JsonNode error) {
-        return error.path("code").asText().equals("insufficient_quota");
+        return error.path("code").asText().equals("insufficient_quota")
+                || DAILY_LIMIT.matcher(error.path("message").asText()).find();
     }
 }

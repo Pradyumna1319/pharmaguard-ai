@@ -90,6 +90,16 @@ class GeminiProviderTest {
     }
 
     @Test
+    void stopsInsteadOfSleepingWhenToldToWaitForHours() {
+        replies.add(new Reply(429, """
+                {"error":{"message":"slow down","details":[{"retryDelay":"21600s"}]}}"""));
+
+        assertThatThrownBy(() -> provider().complete(request()))
+                .isInstanceOf(QuotaExhaustedException.class).hasMessageContaining("360 minutes");
+        assertThat(waits).isEmpty();
+    }
+
+    @Test
     void givesUpAfterTheAllowedTries() {
         for (int i = 0; i < 3; i++) {
             replies.add(new Reply(503, "{}"));

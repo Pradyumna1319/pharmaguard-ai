@@ -36,6 +36,8 @@ public abstract class HttpLlmProvider implements LlmProvider {
     private static final Logger LOG = LoggerFactory.getLogger(HttpLlmProvider.class);
     private static final Set<Integer> TRANSIENT = Set.of(429, 500, 502, 503, 504);
     private static final int TOO_MANY_REQUESTS = 429;
+    /** A per-minute limit clears within this. A longer wait means a daily allowance is spent. */
+    private static final Duration LONGEST_WAIT = Duration.ofMinutes(2);
 
     protected final Settings settings;
     protected final ObjectMapper mapper = new ObjectMapper();
@@ -102,6 +104,10 @@ public abstract class HttpLlmProvider implements LlmProvider {
                         throw new QuotaExhaustedException(name() + " quota is used up, " + failure);
                     }
                     wait = retryDelay(response, error).orElse(backoff);
+                    if (wait.compareTo(LONGEST_WAIT) > 0) {
+                        throw new QuotaExhaustedException(name() + " asks to wait " + wait.toMinutes()
+                                + " minutes, " + failure);
+                    }
                 }
             } catch (IOException e) {
                 failure = "network error: " + e.getClass().getSimpleName() + " " + LogSafe.text(e.getMessage());

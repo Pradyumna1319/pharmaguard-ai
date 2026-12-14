@@ -146,8 +146,8 @@ telling automated systems to set other values; none of them were applied. Unsure
 - **Whole documents, no chunking:** the longest is about 12,700 characters.
 - **Recordings are filed by document, step, case and attempt**, never by prompt or catalog, so replay
   works after a catalog change. A changed document is refused.
-- **Retries:** transient errors back off and honour the server's delay; a used-up daily quota stops
-  the run. An unreadable answer is asked for once more, as is a quote that is not in the document.
+- **Retries:** transient errors back off and honour the server's delay; a used-up daily quota, or a
+  requested wait of more than two minutes, stops the run and lists the documents still waiting. An unreadable answer is asked for once more, as is a quote that is not in the document.
 - **Failures are not turned into `unknown`:** the document's earlier output is left as it was.
 
 ## What is missing
@@ -181,6 +181,13 @@ rerun with `gpt-6-luna` to have one model behind every output. The first Gemini 
 quoted only "mg" for dose units, which is too short to count, so the unit was dropped. A quote that is
 too short is now widened to the sentence the model gave with it.
 
+## Triage can flip
+
+One yes or no in the first step decides whether a case exists. In testing with six made-up reports, the
+same model said once that a nurse's form had a reporter and once that it had none. The second answer
+dropped the whole case. The next improvement is to define "reporter" in the triage prompt, or to ask
+again before dropping a case, and to measure it over several runs.
+
 ## Future scope
 
 **Model calls today:** a 180 s timeout per request, up to 5 tries for rate limits, server errors and
@@ -189,9 +196,13 @@ stop when the quota is used up, and no second call for a request already recorde
 settings in `application.properties`.
 
 **Not built yet**
-- **Prompt caching.** Providers can reuse a repeated start of a prompt, which lowers cost and time.
-  The extraction prompt names the patient before the field instructions, so little of it repeats. It
-  would need the fixed instructions first, then the document, then the patient, and a new recording.
+- **Better prompt caching.** OpenAI already caches the start of each request automatically: in one
+  measured run of `gpt-6-luna`, all 15 extraction calls had 2,230 input tokens cached, 53% of their
+  input. The patient is named before the field instructions, which ends the shared start there.
+  Moving the name after them might cache about 1,100 tokens more, worth roughly 7% of the cost of an
+  extraction call (an estimate) and no noticeable speed. It needs a new run of every document.
+- **Lower reasoning effort.** Output is most of the cost and time, and about a third of it is model
+  reasoning. It can change answers, so it needs several compared runs first.
 - **Jitter on backoff**, so that parallel runs do not all retry at the same moment.
 - **A time budget per document**, so that repeated retries cannot hold up a run for long.
 - **A circuit breaker and a fallback provider** when one service is down, with the model recorded per

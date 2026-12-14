@@ -3,11 +3,29 @@ package com.caseintake.llm.provider;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.time.Duration;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
 
 class OpenAiProviderTest {
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "insufficient_quota  | You exceeded your current quota                      | true",
+            "rate_limit_exceeded | Rate limit reached on requests per day (RPD): 200    | true",
+            "rate_limit_exceeded | Rate limit reached on tokens per day (TPD)           | true",
+            "rate_limit_exceeded | Rate limit reached on tokens per minute (TPM): 90000 | false"
+    })
+    void tellsASpentAllowanceFromABriefLimit(String code, String message, boolean spent) {
+        var error = new ObjectMapper().createObjectNode().put("code", code).put("message", message);
+        var provider = new OpenAiProvider(new HttpLlmProvider.Settings("http://unused", "m", "k",
+                Duration.ofSeconds(1), Duration.ZERO, 1, Duration.ZERO), duration -> { });
+
+        assertThat(provider.quotaUsedUp(error)).isEqualTo(spent);
+    }
 
     @Test
     void makesOptionalPropertiesRequiredButNullable() throws IOException {

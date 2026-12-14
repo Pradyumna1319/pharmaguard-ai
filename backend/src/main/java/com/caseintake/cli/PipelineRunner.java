@@ -73,7 +73,9 @@ class PipelineRunner implements ApplicationRunner, ExitCodeGenerator {
                         millisSince(began));
             } catch (QuotaExhaustedException e) {
                 LOG.error("{}: {}. Stopping; run again later to continue.", document.id(), LogSafe.text(e.getMessage()));
-                failed.add(document.id());
+                // name everything still waiting, not only the document that hit the limit
+                documents.subList(documents.indexOf(document), documents.size())
+                        .forEach(waiting -> failed.add(waiting.id()));
                 break;
             } catch (RuntimeException e) {
                 LOG.error("{}: failed: {}: {}", document.id(), e.getClass().getSimpleName(), LogSafe.text(e.getMessage()));
