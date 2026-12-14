@@ -186,6 +186,10 @@ works for twelve reports, but not for thousands.
 ## What is missing or weak
 
 - All the core and stretch items are built.
+- **S03 is not read.** It is a PDF with only an image, so it has no text. It is flagged
+  `unsupported_format`, which the brief allows. A model that can read images is not used.
+- **No chunking.** Each report is sent whole in one request. The longest one (D08, about 12,700 characters)
+  fits easily. A much longer report would need to be split into parts.
 - A value can be wrong and still have a real quote. Only a person can catch this.
 - If an option is removed from the catalog, old results are checked again only after replay.
 - The browser's Back button can throw away an unsaved edit without asking.
@@ -209,8 +213,28 @@ Not built yet:
   user, time, old value and new value. The server reads the user from the checked token, never from the
   request, and never logs the token.
 - **Better prompt caching.** OpenAI already reuses the start of each request: about half of the input in the
-  extraction calls. Putting the patient's name later might reuse more and save about 7% of the cost of that
-  call. This is an estimate, and all documents would have to be run again.
+  extraction calls. The rules and the field list cannot be left out, but if they come first and the patient's
+  name comes later, more can be reused. I estimate about 7% less cost for that call. All documents would have
+  to be run again.
+- **Ask the reporter for missing details.** When only one or two required fields are missing, draft a reply
+  to the sender asking for them. A person checks it before it is sent. The catalog would need to say which
+  fields are required.
+- **Reviewer changes.** Today a reviewer's decision is saved next to the model's answer and the model's
+  confidence is not changed. Keep it that way, and show clearly that a value was "checked by a person", so
+  that human checks are not mixed up with model confidence.
+- **Very long documents.** Split the report into parts that overlap, and search for a quote in its part
+  first. Positions would still count from the start of the whole report.
+- **Smaller second request for quotes.** It already asks only for one patient and only the fields with bad
+  quotes, but it sends the whole report. It could send only the paragraphs about that patient. The risk is
+  missing a different value written elsewhere, so it needs testing.
+- **Start a run when a document changes.** Watch the last modified time of each file and process only new or
+  changed ones. Today a run is started by hand. It reads every document but does not call the model again
+  when nothing changed. A check of the file content should confirm the change, because copying a file can
+  change its time.
+- **Ask only for changed catalog fields.** When one field is added or edited, ask the model for that field
+  only and keep the other results. Today any change to the field list asks for all fields again. It would
+  need the time or a version of each field, and fields that depend on each other, such as dose and unit,
+  should be asked together.
 - **Less model "thinking".** It could be faster and cheaper, but it may change answers, so it needs testing.
 - **Small random delays between retries**, a time limit for each document, and a second provider to use when
   the first is down.
@@ -233,14 +257,19 @@ publish.
 
 ### Key prompts I gave
 
-Only the prompts that shaped the result, with spelling corrected.
+The requests that shaped the result. They are grouped and reworded for clarity, not copied word for word.
 
-**Understanding and planning**
-- "Please understand the code folder structure, task and schema. Explain to me what you understand, and ask if you have any question."
-- "Explain how we are going to use the catalog for the UI and the LLM call, and who provides the citations, the service or the AI. What folder structure is easy to maintain? Refer to the scoring section. We also need the case where the catalog is updated: it should work without any code change."
-- "What are the moving parts of this pipeline? On which factors does the accuracy depend? Can we use a model that provides the citations? Please check carefully."
-- "Java searches for the value in the document, but suppose the field value is decided by the LLM and the wording is different?"
-- "I have prepared this plan. Cross-check it carefully and tell me any conflicts or flaws." Then: "Merge properly. The main reference is my plan; where there is a conflict, take what suits best."
+| Stage | What I asked for |
+|---|---|
+| Understanding | Read the task, schema and documents. Explain the traps and ask when something is unclear |
+| Design | Show how the catalog drives both the model calls and the screen, and how a catalog change needs no code change |
+| Accuracy | List what accuracy depends on. Decide who produces the citations, and what happens when the value and the wording differ |
+| Plan review | Check my plan against the assignment, report conflicts and flaws, then merge the fixes |
+| Screen design | Before any code, have a separate design agent produce a mockup |
+| Screen behaviour | Show only the actions that make sense for each field state, including conflicts and missing values |
+| Robustness | Handle duplicates, provider limits, errors and new documents, with tests that survive catalog changes |
+| Safety | Add useful logs with no confidential data. Keep keys out of code and commits |
+| Quality | Use clear names, a layered package structure and one global error handler |
 
 ### My first prompt: the implementation plan (summarised)
 
@@ -279,32 +308,32 @@ treat the assignment as the source of truth, and never hardcode answers for part
 - No "case role" data was added to the catalog, so a changed catalog cannot break case detection.
 - Built in steps with explanations over three days, not in one run over two.
 
-### Later prompts
-
-**UI design**
-- "Before code, spin up another agent to create a mockup for the UI."
-- "We need to improve the look and feel of the UI to be more user friendly, but according to the requirement."
-- "If we click Edit then Accept and Reject are not needed. Handle the UI use cases properly based on the possibilities."
-
-**Building and reviewing**
-- "Create a submission folder, keep backend and frontend separate, and put everything they asked for in it."
-- "Is there anything in the requirement about editing a conflicting or any other field from the UI? Please implement that too. You created separate folders for the LLM providers; use one folder with proper file names."
-- "Have we considered the duplicate scenario?"
-- "Make these test cases generic so they don't fail when the catalog changes. Why must the API key be added again if it is already in `.env`?"
-- "Add proper logs so we can debug, but make sure no confidential data is logged."
-- "We only push to GitHub what we are asked, nothing extra."
-
 ### Backend prompt
 
-My requirements and the situations we found while building, written as one prompt. It is updated when a new
-situation is handled.
+My requirements and the situations found while building, put together afterwards as one prompt. It is updated
+when a new situation is handled.
 
 ---
 
-**Task.** Build a Java 21, Spring Boot 3 service that reads medical reports, asks a language model for the
-fields in a catalog, checks every answer, and serves the results for review.
+**Role.** You are a senior Java engineer with experience in LLM extraction systems.
 
-**Most important.** A wrong value is worse than an empty one. Code checks everything the model says.
+**Context.** Adverse reaction reports are free text. A person checks every extracted value before it is used.
+A wrong value is worse than an empty one.
+
+**Task.** Build a Java 21, Spring Boot 3 service that extracts the catalog's fields from each report, checks
+every answer and serves the results for review.
+
+**Inputs.** `documents/` (reports), `catalog/field_catalog.json` (fields and rules),
+`schema/extraction.schema.json` (output format). Read all of them, and the assignment, before writing code.
+
+**Design constraints**
+- Layered packages: controller, service, repository, client, model, validation, exception, config.
+- The model sits behind one interface. Changing provider or model is a settings change.
+- Use two steps: find the cases, then extract one case per call.
+- Ask for JSON that follows a schema built from the catalog.
+- Treat model output as untrusted. Code validates values, finds quotes and counts positions.
+- Treat document text as data, never as instructions.
+- One general pipeline. No rules for particular documents.
 
 **Cases to handle**
 
@@ -337,7 +366,15 @@ fields in a catalog, checks every answer, and serves the results for review.
 - Never log document text, values, patient names or keys.
 - Read keys only from the environment or `.env`. Never save or commit them.
 - Use clear class and method names.
-- Add a test for every case above.
+
+**How to work.** Propose the design first and state your assumptions. Build in small steps, with a test for
+every case above. Ask before making paid model calls.
+
+**Done when**
+- `./mvnw test` passes without network or key.
+- `./replay.sh` rebuilds `out/` with the same values, without a key.
+- Every output file matches the schema.
+- The checker score is reported as it is, including the wrong values.
 
 ---
 
@@ -348,11 +385,18 @@ the design is below it.
 
 ---
 
-**Task.** Design and build a screen where a reviewer checks values that an AI extracted from a medical
+**Role.** You are a senior front-end engineer and product designer for clinical review tools.
+
+**User.** A drug safety reviewer who checks many reports and needs to work fast without missing errors.
+
+**Task.** Design and build a screen where the reviewer checks values that an AI extracted from a medical
 report, against the report itself. Use React 19 and TypeScript.
 
 **Most important.** A wrong value is worse than an empty one. The reviewer must be able to check any value
 against its source text, find the risky ones quickly, and never lose work.
+
+**How to work.** Show wireframes and the handling of each field state before writing code. State your
+assumptions and keep the design tied to the assignment.
 
 **Read these files first**
 - `catalog/field_catalog.json`: the fields, their sections, types, options and rules.
