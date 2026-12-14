@@ -88,6 +88,15 @@ export function ReviewPage({ catalog, document: doc, onReviewed, unsaved }:
       setAllReviews(updated.reviews);
       setProblem(undefined);
       onReviewed?.();
+      // working through the risky fields: once one is decided, go to the next without being asked
+      const wasRisky = needsCheck(resultOf(current, fieldId), reviews[fieldId]);
+      if (wasRisky && (action === 'accept' || action === 'reject')) {
+        const next = byRisk(current, fields, updated.reviews[current.case_index] ?? {})[0];
+        // only if the reviewer has not clicked somewhere else while it was saving
+        if (next) {
+          setSelection((now) => (now?.fieldId === fieldId ? { fieldId: next.id, quoteIndex: 0, from: 'field' } : now));
+        }
+      }
       return true;
     } catch (error) {
       setProblem((error as Error).message);

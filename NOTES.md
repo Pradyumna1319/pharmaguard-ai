@@ -369,7 +369,8 @@ Controls are read-only until the reviewer chooses Edit.
 | Empty list found in the document | "None, stated in the document" (different from "Not stated") |
 
 Count chips and a "Needs check" filter lead to conflicts, low and medium values. A reviewed field no
-longer counts. Never reorder fields.
+longer counts. After Accept or Reject on one of these, move to the next one automatically. Never
+reorder fields.
 
 #### Evidence
 Selecting a field highlights all its quotes and scrolls to the first. Clicking a highlighted quote

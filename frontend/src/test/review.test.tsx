@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import type { Catalog, DocumentDetail } from '../api/types';
@@ -169,6 +169,29 @@ describe('review actions', () => {
     fireEvent.click(screen.getByRole('button', { name: /Accept/ }));
     await screen.findByText('✓ Accepted');
     expect(offered()).toEqual(['Edit instead', 'Undo']);
+  });
+
+  it('moves to the next risky field once a risky one is decided, and stays put otherwise', async () => {
+    fakeServer();
+    const item = detail.output!.cases[0];
+    const twoRisky: DocumentDetail = {
+      ...detail,
+      output: {
+        flags: [],
+        cases: [{ ...item, fields: { ...item.fields, c: { ...item.fields.c, confidence: 'medium' } } }],
+      },
+    };
+    render(<ReviewPage catalog={catalog} document={twoRisky} />);
+    const selected = () => document.querySelector('.row.selected .label')?.textContent;
+
+    fireEvent.click(screen.getByText('Name'));
+    fireEvent.click(screen.getByRole('button', { name: /Accept/ }));
+    await screen.findByText('✓ Accepted');
+    expect(selected()).toBe('Name');
+
+    fireEvent.click(screen.getByText('Years'));
+    fireEvent.click(screen.getByRole('button', { name: /Keep as conflict/ }));
+    await waitFor(() => expect(selected()).toBe('Amount'));
   });
 
   it('shows only Save and Cancel while editing and keeps an unsaved change', () => {
