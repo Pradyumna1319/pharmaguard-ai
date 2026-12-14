@@ -13,7 +13,7 @@ Model: `openai/gpt-6-luna`. This is the checker output, pasted as it is.
      ok suspect_drug_name             +1.0  ok
      ok suspect_drug_route            +1.0  ok
      ok suspect_drug_start_date       +1.0  ok
-     XX event_terms                   -1.0  unexpected item 'edema'  [conf medium]
+     ok event_terms                   +1.0  ok
      ok event_onset_date              +1.0  ok
      ok event_outcome                 +1.0  ok
      ok seriousness_criteria          +1.0  ok
@@ -22,7 +22,7 @@ Model: `openai/gpt-6-luna`. This is the checker output, pasted as it is.
      ok country                       +1.0  ok
      ok concomitant_drugs             +1.0  ok
      ok dose                          +2.0  ok
-  D01: 14.0 / 16
+  D01: 16.0 / 16
 
 === D02 ===
   -- answer case 0 'Mr J.T.O.' -> output case 0
@@ -83,22 +83,22 @@ Model: `openai/gpt-6-luna`. This is the checker output, pasted as it is.
 
 ================ SUMMARY ================
 Documents scored:      4
-Field points:          62.0 / 64  (96.9%)
-Wrong at confidence:   high 0   medium 1   low 0
+Field points:          64.0 / 64  (100.0%)
+Wrong at confidence:   high 0   medium 0   low 0
 Unknown, answer had one: 0
 Case-count errors:     0
 Provenance:            62 of 62 extracted fields grounded (100.0%)
 ```
 
-**Score: 62 of 64.** The one mistake is in D01: the model wrote `edema` where the report describes swelling
-of the lips and around the eyes. It was given `medium` confidence.
+**Score: 64 of 64.** Earlier runs of the same model scored 61 and 62, so one full score does not mean it will
+always get everything right.
 
 **Do not expect the same score on new documents.** Four documents is a small sample, and I improved the
 prompt after seeing results on three of them.
 
 **Extra test.** I wrote six new made-up reports with known answers. The same model scored 95 of 99 in one run
 and 81 of 99 in another. The difference was one whole case, explained under "A case can be missed". This test
-was run before the last prompt change and has not been repeated.
+was run before the last prompt changes and has not been repeated.
 
 ## The other four documents
 
@@ -106,9 +106,10 @@ was run before the last prompt change and has not been repeated.
 - Mother: PRD, 29, sertraline 50 mg by mouth from 14 October 2025, low sodium from 22 May 2026, recovered, in
   hospital.
 - Baby: RD, newborn boy, adaptation problems after birth, getting better.
-- **Probably wrong:** for the baby the output gives route `oral` and start date 14 October 2025. Those are the
-  mother's. The report says the baby got no medicine himself, so both should be `unknown`. Both are marked
-  `medium`, with a note saying they come from the mother.
+- The baby's dose, route and start date are `unknown`, because he got no medicine himself. An earlier run
+  copied the mother's route and start date. I added a general rule: never copy another person's details.
+- Not sure: the baby's other medicines are `unknown`. The report says he got none, so an empty list would
+  also be right.
 - Not sure: the baby's onset date is `unknown`, but 3 June 2026 would be reasonable.
 - Not sure: the report says the mother has recovered and also that both are still in hospital.
 
@@ -126,10 +127,9 @@ was run before the last prompt change and has not been repeated.
 **D08: one case, the patient died.**
 - HMN, woman, 72, in New Zealand. Methotrexate raised to 20 mg a week on 2 March 2026. Problems started
   about 19 March. Died 30 March.
-- Not sure: pneumonia and septic shock are not listed as reactions. They are given as the cause of death, so
-  listing them would also be reasonable.
-- Probably wrong: zoledronic acid is not in the other medicines. It is given once a year, but the report's
-  own table lists it.
+- Not sure: pneumonia and septic shock are listed as reactions. They could also be results of the low white
+  blood cell count.
+- Zoledronic acid is in the other medicines. It is given once a year, so earlier runs sometimes left it out.
 
 ## Why we call the model more than once
 
@@ -154,11 +154,14 @@ takes about 9 seconds and $0.0014. A final call for all documents together looks
 
 ## A case can be missed
 
-In the first step, one "no" removes the whole case. In the extra test, the model once said a nurse's form had
-a reporter, and once that it had none. The second time the whole case was lost.
+In the first step, one "no" removes the whole case. In tests, the model sometimes said there was no reporter
+when there was one: once on a nurse's form, and once on D04, where both cases were lost although two doctors
+had signed.
 
-Next step: explain "reporter" better in the prompt, or ask a second time before dropping a case, and test it
-several times. Until then, a person should also read documents marked "No case".
+I now tell the model that whoever wrote, signed or sent the report is the reporter for every patient in it.
+After that, D04 gave two cases in 5 of 5 test runs. This lowers the risk but does not remove it, so a person
+should also read documents marked "No case". A next step would be to ask a second time before dropping a
+case.
 
 ## Main choices
 
@@ -227,8 +230,8 @@ Two documents with answers (D02 and D05), each setting run 3 times with `gpt-6-l
   (`--pipeline.temperature=0 --pipeline.reasoning-effort=none`). Both are left at the default, because two
   easy documents are not enough to show that accuracy holds.
 - The score differences are within normal change from run to run. Three runs on two documents is a small test.
-- After the change, all documents were recorded again. The score on the four documents with answers went from 61
-  to 62 of 64. Several other values also changed, which is normal between runs of this model.
+- After these changes all documents were recorded again. Some values changed besides the ones aimed at, which is
+  normal between runs of this model.
 
 ## Future ideas
 
@@ -365,6 +368,8 @@ every answer and serves the results for review.
 |---|---|
 | No side effect, or a required part is missing | No case, and a flag saying why |
 | Two or more patients | One case each, extracted separately |
+| Report signed or sent by someone, with several patients | That person is the reporter for every patient |
+| Patient exposed through another person, such as a baby in pregnancy | Never copy that person's dose, route or dates. They are `unknown` |
 | Value not in the document | `unknown`, never a guess |
 | Two different values | `conflict`, with a quote for each |
 | Value breaks a catalog rule | `unknown`, with the reason |

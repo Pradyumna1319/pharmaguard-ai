@@ -10,7 +10,7 @@
       "fields" : {
         "patient_initials" : {
           "status" : "unknown",
-          "note" : "The patient's initials are withheld."
+          "note" : "Initials are withheld at the patient's request."
         },
         "patient_age_years" : {
           "status" : "extracted",
@@ -39,7 +39,7 @@
         "suspect_drug_name" : {
           "status" : "extracted",
           "value" : "ibuprofen",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "reaction related to ibuprofen - probable",
@@ -51,7 +51,7 @@
         "suspect_drug_dose_value" : {
           "status" : "extracted",
           "value" : 400,
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "Ibuprofen 400 mg tablets, one tablet by mouth three times a day with food",
@@ -95,12 +95,12 @@
               "end" : 500
             }
           ],
-          "note" : "The report dates are given with the day first; the report also writes 15/05/2026 as 15 May 2026."
+          "note" : "Interpreted using the United Kingdom date convention."
         },
         "event_terms" : {
           "status" : "extracted",
           "value" : [
-            "upper gastrointestinal haemorrhage",
+            "upper gastrointestinal bleeding",
             "duodenal ulcer"
           ],
           "confidence" : "medium",
@@ -118,12 +118,12 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "On 28/04/2026 the patient passed black tarry stools and felt faint",
+              "quote" : "On 28/04/2026 the patient passed black tarry stools and felt faint.",
               "start" : 541,
-              "end" : 607
+              "end" : 608
             }
           ],
-          "note" : "Date normalized using the report's day-first date convention."
+          "note" : "Interpreted using the United Kingdom date convention."
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -142,7 +142,7 @@
           "value" : [
             "hospitalization"
           ],
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "was admitted for three nights",
@@ -154,8 +154,13 @@
         "reporter_type" : {
           "status" : "extracted",
           "value" : "nurse",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
+            {
+              "quote" : "Suspected Adverse Drug Reaction Report - Nurse Prescriber",
+              "start" : 0,
+              "end" : 57
+            },
             {
               "quote" : "Reporter: Sarah Ellison, Advanced Nurse Practitioner (independent prescriber)",
               "start" : 174,
@@ -185,8 +190,7 @@
               "start" : 84,
               "end" : 129
             }
-          ],
-          "note" : "United Kingdom converted to ISO 3166-1 alpha-2 code GB."
+          ]
         },
         "concomitant_drugs" : {
           "status" : "extracted",

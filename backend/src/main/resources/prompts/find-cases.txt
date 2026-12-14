@@ -1,7 +1,8 @@
 List every patient for whom the document describes an adverse event, or who could be mistaken for one.
 For each patient say whether the document provides each of these four elements:
 - an identifiable patient: at least one of initials, age or sex
-- a reporter: someone who reports
+- a reporter: whoever wrote, signed or sent the report, or whom it names as the source. This counts for
+  every patient in the report, and a patient writing about themselves is a reporter
 - a suspect drug
 - an adverse event that this patient actually experienced
 One patient with several reactions is one patient. Two people are two patients, even with the same drug.

@@ -35,7 +35,7 @@
         "patient_sex" : {
           "status" : "extracted",
           "value" : "female",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "a 54-year-old woman",
@@ -66,8 +66,7 @@
               "start" : 373,
               "end" : 438
             }
-          ],
-          "note" : "Reported dose is 500 mg per administration."
+          ]
         },
         "suspect_drug_dose_unit" : {
           "status" : "extracted",
@@ -84,7 +83,7 @@
         "suspect_drug_route" : {
           "status" : "extracted",
           "value" : "oral",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "one capsule orally three times daily",
@@ -96,49 +95,41 @@
         "suspect_drug_start_date" : {
           "status" : "extracted",
           "value" : "2026-03-02",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "She took the first dose on 2 March 2026.",
               "start" : 481,
               "end" : 521
             }
-          ],
-          "note" : "Date converted to ISO 8601 format."
+          ]
         },
         "event_terms" : {
           "status" : "extracted",
           "value" : [
             "rash",
-            "edema"
+            "facial swelling"
           ],
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "she developed a widespread pruritic maculopapular rash on the trunk and limbs",
+              "quote" : "she developed a widespread pruritic maculopapular rash on the trunk and limbs, followed within hours by swelling of the lips and periorbital area",
               "start" : 539,
-              "end" : 616
-            },
-            {
-              "quote" : "swelling of the lips and periorbital area",
-              "start" : 643,
               "end" : 684
             }
-          ],
-          "note" : "Swelling is represented by the clinical term edema."
+          ]
         },
         "event_onset_date" : {
           "status" : "extracted",
           "value" : "2026-03-04",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "On 4 March 2026 she developed",
               "start" : 523,
               "end" : 552
             }
-          ],
-          "note" : "Date converted to ISO 8601 format."
+          ]
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -172,8 +163,8 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "Dr Helen Carrow\nConsultant Dermatologist",
-              "start" : 1118,
+              "quote" : "Consultant Dermatologist",
+              "start" : 1134,
               "end" : 1158
             }
           ]
@@ -181,15 +172,14 @@
         "report_date" : {
           "status" : "extracted",
           "value" : "2026-03-10",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "Date: 10 March 2026",
               "start" : 68,
               "end" : 87
             }
-          ],
-          "note" : "Date converted to ISO 8601 format."
+          ]
         },
         "country" : {
           "status" : "extracted",
@@ -201,8 +191,7 @@
               "start" : 45,
               "end" : 66
             }
-          ],
-          "note" : "United Kingdom converted to ISO 3166-1 alpha-2 code."
+          ]
         },
         "concomitant_drugs" : {
           "status" : "extracted",

@@ -89,6 +89,24 @@ public class PipelineTest {
     }
 
     @Test
+    public void tellsTheModelWhoCountsAsAReporter() {
+        var model = new Scripted(ONE_PATIENT, fields(AGE, SIGNS));
+
+        pipeline.extractDocument(document, catalog, model);
+
+        assertThat(model.requests.get(0).prompt()).contains("wrote, signed or sent the report");
+    }
+
+    @Test
+    public void tellsTheModelNotToCopyAnotherPersonsDetails() {
+        var model = new Scripted(ONE_PATIENT, fields(AGE, SIGNS));
+
+        pipeline.extractDocument(document, catalog, model);
+
+        assertThat(model.requests.get(1).system()).contains("Never copy a detail that belongs to another person");
+    }
+
+    @Test
     public void reportsUnknownWhenTheQuoteNeverTurnsUp() {
         var model = new Scripted(ONE_PATIENT, fields(AGE, SIGNS_BADLY_QUOTED), fields(SIGNS_BADLY_QUOTED));
 

@@ -13,12 +13,12 @@
         "patient_initials" : {
           "status" : "extracted",
           "value" : "PRD",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "Mrs P.R.D., 29 years old",
+              "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
               "start" : 405,
-              "end" : 429
+              "end" : 509
             }
           ]
         },
@@ -28,9 +28,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "29 years old",
-              "start" : 417,
-              "end" : 429
+              "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
+              "start" : 405,
+              "end" : 509
             }
           ]
         },
@@ -40,12 +40,11 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "Mrs P.R.D., 29 years old",
+              "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
               "start" : 405,
-              "end" : 429
+              "end" : 509
             }
-          ],
-          "note" : "Inferred from the title “Mrs.”"
+          ]
         },
         "suspect_drug_name" : {
           "status" : "extracted",
@@ -65,9 +64,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "sertraline 50 mg tablets orally once daily",
-              "start" : 442,
-              "end" : 484
+              "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
+              "start" : 405,
+              "end" : 509
             }
           ]
         },
@@ -77,33 +76,33 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "sertraline 50 mg tablets orally once daily",
-              "start" : 442,
-              "end" : 484
+              "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
+              "start" : 405,
+              "end" : 509
             }
           ]
         },
         "suspect_drug_route" : {
           "status" : "extracted",
           "value" : "oral",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "sertraline 50 mg tablets orally once daily",
-              "start" : 442,
-              "end" : 484
+              "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
+              "start" : 405,
+              "end" : 509
             }
           ]
         },
         "suspect_drug_start_date" : {
           "status" : "extracted",
           "value" : "2025-10-14",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "Treatment had been started by her psychiatrist on 14 October 2025",
+              "quote" : "Treatment had been started by her psychiatrist on 14 October 2025, before conception, and was continued throughout pregnancy on specialist advice.",
               "start" : 510,
-              "end" : 575
+              "end" : 656
             }
           ]
         },
@@ -131,8 +130,7 @@
               "start" : 746,
               "end" : 855
             }
-          ],
-          "note" : "The report gives the date she presented with the reaction; the first symptom onset is not separately dated."
+          ]
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -158,8 +156,7 @@
               "start" : 1665,
               "end" : 1725
             }
-          ],
-          "note" : "Hospitalization is indicated, although the report does not explicitly state whether the maternal reaction caused or prolonged the inpatient stay."
+          ]
         },
         "reporter_type" : {
           "status" : "extracted",
@@ -176,7 +173,7 @@
         "report_date" : {
           "status" : "extracted",
           "value" : "2026-06-08",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "Date: 8 June 2026",
@@ -195,8 +192,7 @@
               "start" : 66,
               "end" : 90
             }
-          ],
-          "note" : "Converted India to ISO 3166-1 alpha-2 code."
+          ]
         },
         "concomitant_drugs" : {
           "status" : "extracted",
@@ -222,7 +218,7 @@
         "patient_initials" : {
           "status" : "extracted",
           "value" : "RD",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "initials recorded as Baby R.D.",
@@ -242,7 +238,7 @@
               "end" : 1186
             }
           ],
-          "note" : "A newborn is 0 years old. The number is not written in the quoted text, so it was converted or worked out."
+          "note" : "Newborn age is 0 completed years. The number is not written in the quoted text, so it was converted or worked out."
         },
         "patient_sex" : {
           "status" : "extracted",
@@ -262,45 +258,27 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "diagnosed neonatal adaptation syndrome attributed to in-utero exposure to sertraline",
-              "start" : 1406,
+              "quote" : "neonatal adaptation syndrome attributed to in-utero exposure to sertraline",
+              "start" : 1416,
               "end" : 1490
             }
           ]
         },
         "suspect_drug_dose_value" : {
           "status" : "unknown",
-          "note" : "The maternal dose is reported, but the dose at the infant's reaction onset is not stated; sertraline had been withheld before the infant's birth."
+          "note" : "The infant was exposed in utero and did not take the medicine himself; the maternal dose is not the infant's dose."
         },
         "suspect_drug_dose_unit" : {
           "status" : "unknown",
-          "note" : "The dose at the infant's reaction onset is not stated."
+          "note" : "The infant was exposed in utero and did not take the medicine himself; the maternal dose unit does not establish an infant dose."
         },
         "suspect_drug_route" : {
-          "status" : "extracted",
-          "value" : "oral",
-          "confidence" : "medium",
-          "provenance" : [
-            {
-              "quote" : "sertraline 50 mg tablets orally once daily",
-              "start" : 442,
-              "end" : 484
-            }
-          ],
-          "note" : "Route is based on the mother's reported oral administration during the in-utero exposure."
+          "status" : "unknown",
+          "note" : "The infant was exposed in utero and did not take the medicine himself."
         },
         "suspect_drug_start_date" : {
-          "status" : "extracted",
-          "value" : "2025-10-14",
-          "confidence" : "medium",
-          "provenance" : [
-            {
-              "quote" : "Treatment had been started by her psychiatrist on 14 October 2025, before conception",
-              "start" : 510,
-              "end" : 594
-            }
-          ],
-          "note" : "The reported maternal treatment start date is used for the in-utero exposure."
+          "status" : "unknown",
+          "note" : "The reported treatment start date is for the mother, not the infant."
         },
         "event_terms" : {
           "status" : "extracted",
@@ -318,7 +296,7 @@
         },
         "event_onset_date" : {
           "status" : "unknown",
-          "note" : "The report says the reaction developed within the first 24 hours of life but does not establish the calendar date."
+          "note" : "Onset is stated only as within the first 24 hours of life; the exact date is not specified."
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -340,6 +318,11 @@
           "confidence" : "high",
           "provenance" : [
             {
+              "quote" : "he is feeding better but remains under observation in the neonatal unit",
+              "start" : 1591,
+              "end" : 1662
+            },
+            {
               "quote" : "Both patients remain in hospital at the time of this report.",
               "start" : 1665,
               "end" : 1725
@@ -352,8 +335,8 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Dr Sanjay Pathak, DM (Neonatology)",
-              "start" : 1781,
+              "quote" : "Dr Meera Kulkarni, MD (Obstetrics)\nDr Sanjay Pathak, DM (Neonatology)",
+              "start" : 1746,
               "end" : 1815
             }
           ]
@@ -361,14 +344,15 @@
         "report_date" : {
           "status" : "extracted",
           "value" : "2026-06-08",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "Date: 8 June 2026",
               "start" : 92,
               "end" : 109
             }
-          ]
+          ],
+          "note" : "Converted the written date to ISO 8601 format."
         },
         "country" : {
           "status" : "extracted",
@@ -380,19 +364,12 @@
               "start" : 66,
               "end" : 90
             }
-          ]
+          ],
+          "note" : "Converted India to ISO 3166-1 alpha-2 code IN; the hospital location is used as the country of occurrence."
         },
         "concomitant_drugs" : {
-          "status" : "extracted",
-          "value" : [ ],
-          "confidence" : "high",
-          "provenance" : [
-            {
-              "quote" : "The infant did not receive any medicine himself.",
-              "start" : 1492,
-              "end" : 1540
-            }
-          ]
+          "status" : "unknown",
+          "note" : "The report says the infant did not receive medicine himself, but does not state whether any other medicines were being taken by the mother when the infant's reaction started."
         }
       }
     }

@@ -1,6 +1,10 @@
 Return every field listed below for one patient only. That patient is named in the next message.
 
 Rules for every field
+- Every value describes this patient. Never copy a detail that belongs to another person. If this patient
+  did not take the medicine and was exposed through someone who did, as in pregnancy or breastfeeding, then
+  how that person took it (amount, route, dates) is unknown for this patient. The medicine's name still
+  applies.
 - status "extracted": give value, confidence and at least one quote.
 - status "unknown": the document does not say, or you cannot tell. Give no value.
 - status "conflict": the document states incompatible values. Give no value, one quote for each

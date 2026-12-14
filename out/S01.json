@@ -14,9 +14,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "The patient is Mrs E.W., born 1944",
+              "quote" : "The patient is Mrs E.W.",
               "start" : 357,
-              "end" : 391
+              "end" : 380
             }
           ]
         },
@@ -38,8 +38,8 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "The patient is Mrs E.W.",
-              "start" : 357,
+              "quote" : "Mrs E.W.",
+              "start" : 372,
               "end" : 380
             }
           ]
@@ -74,8 +74,8 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "the prescribed dose is digoxin 0.25 mg once daily by mouth",
-              "start" : 496,
+              "quote" : "digoxin 0.25 mg once daily by mouth",
+              "start" : 519,
               "end" : 554
             }
           ]
@@ -86,8 +86,8 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "0.25 mg once daily by mouth",
-              "start" : 527,
+              "quote" : "once daily by mouth",
+              "start" : 535,
               "end" : 554
             }
           ]
@@ -111,14 +111,20 @@
             "dizziness",
             "bradycardia"
           ],
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "had been feeling very nauseous and dizzy for three days and that her pulse was \"very slow\". We measured a heart rate of 41 beats per minute",
-              "start" : 974,
+              "quote" : "feeling very nauseous and dizzy for three days",
+              "start" : 983,
+              "end" : 1029
+            },
+            {
+              "quote" : "her pulse was \"very slow\". We measured a heart rate of 41 beats per minute",
+              "start" : 1039,
               "end" : 1113
             }
-          ]
+          ],
+          "note" : "Bradycardia is a clinical term derived from the reported very slow pulse and heart rate of 41 beats per minute."
         },
         "event_onset_date" : {
           "status" : "extracted",
@@ -131,7 +137,7 @@
               "end" : 1029
             }
           ],
-          "note" : "Calculated as three days before 16 February 2026. The date is not written in the quoted text, so it was worked out."
+          "note" : "The date is not written in the quoted text, so it was worked out."
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -146,8 +152,19 @@
           ]
         },
         "seriousness_criteria" : {
-          "status" : "unknown",
-          "note" : "The report says the drug was stopped in hospital but does not establish whether the patient was admitted or only seen in the emergency department."
+          "status" : "extracted",
+          "value" : [
+            "other_medically_important"
+          ],
+          "confidence" : "medium",
+          "provenance" : [
+            {
+              "quote" : "advised her to go to the emergency department immediately",
+              "start" : 1118,
+              "end" : 1175
+            }
+          ],
+          "note" : "The reported markedly slow heart rate and immediate emergency referral support an other medically important event; the report does not explicitly state that she was admitted."
         },
         "reporter_type" : {
           "status" : "extracted",
@@ -176,15 +193,14 @@
         "country" : {
           "status" : "extracted",
           "value" : "DE",
-          "confidence" : "medium",
+          "confidence" : "high",
           "provenance" : [
             {
               "quote" : "in Freiburg, Germany",
               "start" : 259,
               "end" : 279
             }
-          ],
-          "note" : "Germany converted to ISO 3166-1 alpha-2 code."
+          ]
         },
         "concomitant_drugs" : {
           "status" : "extracted",

@@ -11,14 +11,15 @@
         "patient_initials" : {
           "status" : "extracted",
           "value" : "HMN",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "Initials: H.M.N.",
               "start" : 717,
               "end" : 733
             }
-          ]
+          ],
+          "note" : "Periods removed to match the required initials format."
         },
         "patient_age_years" : {
           "status" : "extracted",
@@ -50,9 +51,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Methotrexate toxicity with pancytopenia, severe oral mucositis and neutropenic sepsis",
-              "start" : 5603,
-              "end" : 5688
+              "quote" : "The treating team's assessment: methotrexate - probable.",
+              "start" : 11651,
+              "end" : 11707
             }
           ]
         },
@@ -62,9 +63,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "increased the dose of methotrexate to 20 mg orally once weekly from that date",
-              "start" : 2482,
-              "end" : 2559
+              "quote" : "The treating rheumatologist increased the dose of methotrexate to 20 mg orally once weekly from that date.",
+              "start" : 2454,
+              "end" : 2560
             }
           ]
         },
@@ -74,9 +75,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "increased the dose of methotrexate to 20 mg orally once weekly from that date",
-              "start" : 2482,
-              "end" : 2559
+              "quote" : "The treating rheumatologist increased the dose of methotrexate to 20 mg orally once weekly from that date.",
+              "start" : 2454,
+              "end" : 2560
             }
           ]
         },
@@ -86,9 +87,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "20 mg orally once weekly",
-              "start" : 2520,
-              "end" : 2544
+              "quote" : "The treating rheumatologist increased the dose of methotrexate to 20 mg orally once weekly from that date.",
+              "start" : 2454,
+              "end" : 2560
             }
           ]
         },
@@ -109,14 +110,26 @@
           "value" : [
             "pancytopenia",
             "oral mucositis",
-            "neutropenic sepsis"
+            "neutropenic sepsis",
+            "pneumonia",
+            "septic shock"
           ],
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "pancytopenia, severe oral mucositis and neutropenic sepsis",
-              "start" : 5630,
+              "quote" : "Methotrexate toxicity with pancytopenia, severe oral mucositis and neutropenic sepsis",
+              "start" : 5603,
               "end" : 5688
+            },
+            {
+              "quote" : "CT scan of the chest was consistent with bilateral pneumonia",
+              "start" : 9392,
+              "end" : 9452
+            },
+            {
+              "quote" : "Bilateral pneumonia with septic shock",
+              "start" : 10245,
+              "end" : 10282
             }
           ]
         },
@@ -126,12 +139,12 @@
           "confidence" : "medium",
           "provenance" : [
             {
-              "quote" : "onset of mucositis on or about 19 March 2026",
-              "start" : 10947,
+              "quote" : "the onset of mucositis on or about 19 March 2026",
+              "start" : 10943,
               "end" : 10991
             }
           ],
-          "note" : "Reported as on or about 19 March 2026; normalized to an ISO date."
+          "note" : "The report gives the onset as “on or about” this date."
         },
         "event_outcome" : {
           "status" : "extracted",
@@ -139,9 +152,9 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Fatal.",
-              "start" : 10174,
-              "end" : 10180
+              "quote" : "The patient died at 04:35 on 30 March 2026 with her family present.",
+              "start" : 10093,
+              "end" : 10160
             }
           ]
         },
@@ -155,8 +168,18 @@
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Death                          Yes\n  Life-threatening               Yes\n  Hospitalisation                Yes (admitted 24 March 2026, died in hospital 30 March 2026)",
+              "quote" : "Death                          Yes",
               "start" : 10535,
+              "end" : 10569
+            },
+            {
+              "quote" : "Life-threatening               Yes",
+              "start" : 10572,
+              "end" : 10606
+            },
+            {
+              "quote" : "Hospitalisation                Yes (admitted 24 March 2026, died in hospital 30 March 2026)",
+              "start" : 10609,
               "end" : 10700
             }
           ]
@@ -188,7 +211,7 @@
         "country" : {
           "status" : "extracted",
           "value" : "NZ",
-          "confidence" : "high",
+          "confidence" : "medium",
           "provenance" : [
             {
               "quote" : "Wellington, New Zealand",
@@ -203,29 +226,35 @@
             "folic acid",
             "omeprazole",
             "cilazapril",
-            "paracetamol"
+            "paracetamol",
+            "zoledronic acid"
           ],
           "confidence" : "high",
           "provenance" : [
             {
-              "quote" : "Folic acid          5 mg once weekly (Thursdays)    Oral    Oct 2025",
+              "quote" : "Folic acid          5 mg once weekly (Thursdays)    Oral    Oct 2025     Methotrexate supplementation",
               "start" : 3103,
-              "end" : 3171
+              "end" : 3204
             },
             {
-              "quote" : "Omeprazole          20 mg once daily                Oral    2017",
+              "quote" : "Omeprazole          20 mg once daily                Oral    2017         Reflux disease",
               "start" : 3207,
-              "end" : 3271
+              "end" : 3294
             },
             {
-              "quote" : "Cilazapril          2.5 mg once daily               Oral    2008",
+              "quote" : "Cilazapril          2.5 mg once daily               Oral    2008         Hypertension",
               "start" : 3297,
-              "end" : 3361
+              "end" : 3382
             },
             {
-              "quote" : "Paracetamol         1 g up to four times daily PRN  Oral    2019",
+              "quote" : "Paracetamol         1 g up to four times daily PRN  Oral    2019         Arthritis pain",
               "start" : 3385,
-              "end" : 3449
+              "end" : 3472
+            },
+            {
+              "quote" : "Zoledronic acid     5 mg once yearly                IV      2023         Osteoporosis (last Aug 2025)",
+              "start" : 3475,
+              "end" : 3576
             }
           ]
         }
