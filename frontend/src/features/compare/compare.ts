@@ -1,5 +1,5 @@
 import type { CaseResult, CatalogField, FieldResult } from '../../api/types';
-import { resultOf } from '../review/risk';
+import { fieldResultOf } from '../review/risk';
 
 export type Verdict = 'match' | 'differ' | 'one' | 'neither';
 
@@ -10,7 +10,7 @@ const comparable = (result: FieldResult) => {
   return items.map((item) => String(item).trim().toLowerCase()).sort().join('|');
 };
 
-export function verdict(left: FieldResult, right: FieldResult): Verdict {
+export function compareFields(left: FieldResult, right: FieldResult): Verdict {
   const [a, b] = [comparable(left), comparable(right)];
   if (a === undefined && b === undefined) return 'neither';
   if (a === undefined || b === undefined) return 'one';
@@ -20,7 +20,7 @@ export function verdict(left: FieldResult, right: FieldResult): Verdict {
 /** A report may hold several cases; compare the pair that agrees on the most fields. */
 export function closestPair(left: CaseResult[], right: CaseResult[], fields: CatalogField[]) {
   const score = (a: CaseResult, b: CaseResult) =>
-    fields.filter((field) => verdict(resultOf(a, field.id), resultOf(b, field.id)) === 'match').length;
+    fields.filter((field) => compareFields(fieldResultOf(a, field.id), fieldResultOf(b, field.id)) === 'match').length;
   const pairs = left.flatMap((a) => right.map((b) => ({ a, b, matches: score(a, b) })));
   return pairs.sort((x, y) => y.matches - x.matches)[0];
 }

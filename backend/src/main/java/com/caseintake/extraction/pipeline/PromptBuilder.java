@@ -15,32 +15,32 @@ import org.springframework.stereotype.Component;
 @Component
 public class PromptBuilder {
 
-    private final String system = template("system");
-    private final String triage = template("triage");
-    private final String extract = template("extract");
+    private final String system = loadTemplate("system");
+    private final String caseSearch = loadTemplate("find-cases");
+    private final String extract = loadTemplate("extract");
 
-    public String system() {
+    public String systemPrompt() {
         return system;
     }
 
-    public String triage(SourceDocument document) {
-        return triage + "\n" + fence(document);
+    public String caseSearchPrompt(SourceDocument document) {
+        return caseSearch + "\n" + wrapAsData(document);
     }
 
-    public String extract(SourceDocument document, FieldCatalog catalog, String patient,
+    public String extractionPrompt(SourceDocument document, FieldCatalog catalog, String patient,
                           List<FieldDefinition> fields) {
-        String described = fields.stream().map(field -> describe(catalog, field)).collect(Collectors.joining("\n"));
-        return extract.formatted(patient, described) + "\n" + fence(document);
+        String described = fields.stream().map(field -> describeField(catalog, field)).collect(Collectors.joining("\n"));
+        return extract.formatted(patient, described) + "\n" + wrapAsData(document);
     }
 
     /** Sent when quotes from the first answer were not found in the document. */
-    public String repeat(SourceDocument document, FieldCatalog catalog, String patient,
+    public String quoteRetryPrompt(SourceDocument document, FieldCatalog catalog, String patient,
                          List<FieldDefinition> fields) {
         return "Some quotes you gave before are not in the document. Answer these fields again and copy "
-                + "every quote character for character.\n\n" + extract(document, catalog, patient, fields);
+                + "every quote character for character.\n\n" + extractionPrompt(document, catalog, patient, fields);
     }
 
-    private String describe(FieldCatalog catalog, FieldDefinition field) {
+    private String describeField(FieldCatalog catalog, FieldDefinition field) {
         StringBuilder text = new StringBuilder("- ").append(field.id()).append(": ").append(field.label());
         catalog.sections().stream()
                 .filter(section -> section.id().equals(field.section()))
@@ -76,13 +76,13 @@ public class PromptBuilder {
     }
 
     /** The marker carries the document's hash, so text inside the document cannot close it early. */
-    private String fence(SourceDocument document) {
+    private String wrapAsData(SourceDocument document) {
         String marker = "DOCUMENT-" + document.sha256().substring(0, 12);
         return "Everything between the two " + marker + " lines is the report.\n" + marker + "\n"
                 + document.text() + "\n" + marker;
     }
 
-    private static String template(String name) {
+    private static String loadTemplate(String name) {
         String path = "/prompts/" + name + ".txt";
         try (InputStream stream = PromptBuilder.class.getResourceAsStream(path)) {
             if (stream == null) {

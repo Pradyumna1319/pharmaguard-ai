@@ -56,7 +56,7 @@ class PipelineTest {
               "quotes":[{"quote":"got a rash","context":""}]}""";
 
     private final ExtractionPipeline pipeline = new ExtractionPipeline(new PromptBuilder(), new ResponseSchemas(),
-            new CaseDetector(), new FieldAssembler(new ValueValidator(), new QuoteLocator()));
+            new CaseDetector(), new FieldResultBuilder(new ValueValidator(), new QuoteLocator()));
     private final SourceDocument document = new SourceDocument("X1", TEXT, "hash-of-x1-document");
 
     @TempDir
@@ -73,7 +73,7 @@ class PipelineTest {
     void checksTheAnswerAndAsksAgainForAQuoteThatIsNotThere() {
         var model = new Scripted(ONE_PATIENT, fields(AGE, SIGNS_BADLY_QUOTED), fields(SIGNS));
 
-        DocumentResult result = pipeline.process(document, catalog, model);
+        DocumentResult result = pipeline.extractDocument(document, catalog, model);
 
         FieldResult age = result.cases().get(0).fields().get("years");
         assertThat(age.value().isIntegralNumber()).isTrue();
@@ -88,7 +88,7 @@ class PipelineTest {
     void reportsUnknownWhenTheQuoteNeverTurnsUp() {
         var model = new Scripted(ONE_PATIENT, fields(AGE, SIGNS_BADLY_QUOTED), fields(SIGNS_BADLY_QUOTED));
 
-        FieldResult signs = pipeline.process(document, catalog, model).cases().get(0).fields().get("signs");
+        FieldResult signs = pipeline.extractDocument(document, catalog, model).cases().get(0).fields().get("signs");
 
         assertThat(signs.status()).isEqualTo(FieldStatus.UNKNOWN);
         assertThat(signs.note()).contains("quote");
@@ -99,7 +99,7 @@ class PipelineTest {
         String tooOld = AGE.replace("40.0", "400");
         var model = new Scripted(ONE_PATIENT, fields(tooOld, SIGNS));
 
-        FieldResult age = pipeline.process(document, catalog, model).cases().get(0).fields().get("years");
+        FieldResult age = pipeline.extractDocument(document, catalog, model).cases().get(0).fields().get("years");
 
         assertThat(age.status()).isEqualTo(FieldStatus.UNKNOWN);
         assertThat(age.note()).contains("maximum");
@@ -112,9 +112,9 @@ class PipelineTest {
                 "years":{"status":"extracted","value":40,"confidence":"high",
                   "quotes":[{"quote":"Ann was 40","context":"%s"}]}""";
 
-        FieldResult unsure = pipeline.process(repeated, catalog, new Scripted(ONE_PATIENT,
+        FieldResult unsure = pipeline.extractDocument(repeated, catalog, new Scripted(ONE_PATIENT,
                 fields(age.formatted(""), SIGNS))).cases().get(0).fields().get("years");
-        FieldResult settled = pipeline.process(repeated, catalog, new Scripted(ONE_PATIENT,
+        FieldResult settled = pipeline.extractDocument(repeated, catalog, new Scripted(ONE_PATIENT,
                 fields(age.formatted("rash. Ann was 40"), SIGNS))).cases().get(0).fields().get("years");
 
         assertThat(unsure.confidence()).isEqualTo(Confidence.MEDIUM);
@@ -137,7 +137,7 @@ class PipelineTest {
                 "rash":{"status":"extracted","value":"2026-03-02","confidence":"high",
                   "quotes":[{"quote":"Rash that same evening","context":""}]}""";
 
-        var fields = pipeline.process(report, dates, new Scripted(ONE_PATIENT, fields(answers)))
+        var fields = pipeline.extractDocument(report, dates, new Scripted(ONE_PATIENT, fields(answers)))
                 .cases().get(0).fields();
 
         assertThat(fields.get("began").confidence()).isEqualTo(Confidence.HIGH);
@@ -149,7 +149,7 @@ class PipelineTest {
     void createsNoCaseWhenAnElementIsMissing() {
         var model = new Scripted(ONE_PATIENT.replace("\"reporter\":true", "\"reporter\":false"));
 
-        DocumentResult result = pipeline.process(document, catalog, model);
+        DocumentResult result = pipeline.extractDocument(document, catalog, model);
 
         assertThat(result.cases()).isEmpty();
         assertThat(result.flags()).containsExactly("missing_reporter");
@@ -159,7 +159,7 @@ class PipelineTest {
     void asksAgainWhenAnAnswerCannotBeRead() {
         var model = new Scripted("not json", "{\"patients\":[]}");
 
-        DocumentResult result = pipeline.process(document, catalog, model);
+        DocumentResult result = pipeline.extractDocument(document, catalog, model);
 
         assertThat(result.flags()).containsExactly("no_adverse_event");
         assertThat(model.requests).hasSize(2);
@@ -169,13 +169,13 @@ class PipelineTest {
     void replayGivesTheSameResultAndSurvivesACatalogChange() throws IOException {
         var store = new FixtureStore(folder.resolve("fixtures"));
         var live = new Scripted(ONE_PATIENT, fields(AGE, SIGNS_BADLY_QUOTED), fields(SIGNS));
-        DocumentResult recorded = pipeline.process(document, catalog, new RecordingProvider(live, store, MODEL));
+        DocumentResult recorded = pipeline.extractDocument(document, catalog, new RecordingProvider(live, store, MODEL));
 
-        assertThat(pipeline.process(document, catalog, new ReplayProvider(store))).isEqualTo(recorded);
+        assertThat(pipeline.extractDocument(document, catalog, new ReplayProvider(store))).isEqualTo(recorded);
 
         FieldCatalog changed = catalog("""
                 ,{"id":"weight","label":"Weight","section":"s","type":"number"}""");
-        var fields = pipeline.process(document, changed, new ReplayProvider(store)).cases().get(0).fields();
+        var fields = pipeline.extractDocument(document, changed, new ReplayProvider(store)).cases().get(0).fields();
         assertThat(fields.get("weight").status()).isEqualTo(FieldStatus.UNKNOWN);
         assertThat(fields.get("weight").note()).contains("recorded");
         assertThat(fields.get("years").status()).isEqualTo(FieldStatus.EXTRACTED);
@@ -185,10 +185,10 @@ class PipelineTest {
     void reusesARecordingInsteadOfCallingTheModelAgain() {
         var store = new FixtureStore(folder.resolve("fixtures"));
         var first = new Scripted(ONE_PATIENT, fields(AGE, SIGNS));
-        pipeline.process(document, catalog, new RecordingProvider(first, store, MODEL));
+        pipeline.extractDocument(document, catalog, new RecordingProvider(first, store, MODEL));
         var second = new Scripted();
 
-        pipeline.process(document, catalog, new RecordingProvider(second, store, MODEL));
+        pipeline.extractDocument(document, catalog, new RecordingProvider(second, store, MODEL));
 
         assertThat(second.requests).isEmpty();
     }
@@ -196,11 +196,11 @@ class PipelineTest {
     @Test
     void refusesRecordingsOfADocumentThatHasChanged() {
         var store = new FixtureStore(folder.resolve("fixtures"));
-        pipeline.process(document, catalog,
+        pipeline.extractDocument(document, catalog,
                 new RecordingProvider(new Scripted("{\"patients\":[]}"), store, MODEL));
         var edited = new SourceDocument("X1", TEXT + " More.", "another-hash-altogether");
 
-        assertThatThrownBy(() -> pipeline.process(edited, catalog, new ReplayProvider(store)))
+        assertThatThrownBy(() -> pipeline.extractDocument(edited, catalog, new ReplayProvider(store)))
                 .isInstanceOf(LlmException.class).hasMessageContaining("changed");
     }
 
@@ -208,13 +208,13 @@ class PipelineTest {
     void failsClearlyWhenNothingWasRecorded() {
         var replay = new ReplayProvider(new FixtureStore(folder.resolve("empty")));
 
-        assertThatThrownBy(() -> pipeline.process(document, catalog, replay))
+        assertThatThrownBy(() -> pipeline.extractDocument(document, catalog, replay))
                 .isInstanceOf(LlmException.class).hasMessageContaining("No recording");
     }
 
     @Test
     void writesOutputThatFollowsTheSuppliedSchema() throws IOException {
-        DocumentResult result = pipeline.process(document, catalog,
+        DocumentResult result = pipeline.extractDocument(document, catalog,
                 new Scripted(ONE_PATIENT, fields(AGE, SIGNS)));
 
         new OutputWriter(folder, RepositoryFiles.path("schema/extraction.schema.json")).write(result);
@@ -227,7 +227,7 @@ class PipelineTest {
         var store = new FixtureStore(folder.resolve("fixtures"));
         var live = new Scripted("not json: Ann was 40", ONE_PATIENT, fields(AGE, SIGNS_BADLY_QUOTED), fields(SIGNS));
 
-        pipeline.process(document, catalog, new RecordingProvider(live, store, MODEL));
+        pipeline.extractDocument(document, catalog, new RecordingProvider(live, store, MODEL));
 
         assertThat(logs).contains("asking again for quotes of [signs]").contains("not valid JSON")
                 .doesNotContain("Ann").doesNotContain("got a rash").doesNotContain("the woman");

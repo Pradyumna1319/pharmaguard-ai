@@ -42,7 +42,7 @@ public class DuplicateDetector {
     private static final Set<String> CONFIDENCE = Set.of("high", "medium", "low");
 
     private final ObjectMapper mapper = new ObjectMapper();
-    private final String instructions = template();
+    private final String instructions = loadTemplate();
 
     public DuplicateReport detect(List<SourceDocument> documents, List<DocumentResult> results,
                                   FieldCatalog catalog, LlmProvider provider) {
@@ -51,20 +51,20 @@ public class DuplicateDetector {
             return new DuplicateReport(List.of());
         }
         String cases = withCases.stream()
-                .flatMap(result -> result.cases().stream().map(item -> describe(result, item, catalog)))
+                .flatMap(result -> result.cases().stream().map(item -> describeCase(result, item, catalog)))
                 .collect(Collectors.joining("\n"));
         // the hash covers the documents, not the extracted values, so replay survives a catalog change
         LlmRequest request = new LlmRequest(new CallKey(RECORDING, CallKey.Stage.DUPLICATES, 0, 1),
-                hash(documents), instructions, cases, schema());
+                fingerprintOf(documents), instructions, cases, responseSchema());
         LlmResponse response = provider.complete(request)
                 .orElseThrow(() -> new LlmException("No recording of the duplicate comparison"));
         provider.documentCompleted(RECORDING);
         Set<String> known = withCases.stream().map(DocumentResult::documentId).collect(Collectors.toSet());
-        return clean(parse(response.text()), known);
+        return removeInvalidGroups(parseReport(response.text()), known);
     }
 
     /** Keeps only groups of at least two different documents that really exist, in a stable order. */
-    static DuplicateReport clean(DuplicateReport report, Set<String> known) {
+    static DuplicateReport removeInvalidGroups(DuplicateReport report, Set<String> known) {
         List<DuplicateReport.Group> groups = new ArrayList<>();
         if (report.groups() != null) {
             report.groups().forEach(group -> {
@@ -80,7 +80,7 @@ public class DuplicateDetector {
         return new DuplicateReport(groups);
     }
 
-    private static String describe(DocumentResult result, CaseResult item, FieldCatalog catalog) {
+    private static String describeCase(DocumentResult result, CaseResult item, FieldCatalog catalog) {
         StringBuilder text = new StringBuilder("Report ").append(result.documentId())
                 .append(", case ").append(item.caseIndex() + 1).append('\n');
         for (FieldDefinition field : catalog.fields()) {
@@ -92,7 +92,7 @@ public class DuplicateDetector {
         return text.toString();
     }
 
-    private DuplicateReport parse(String text) {
+    private DuplicateReport parseReport(String text) {
         try {
             return mapper.readValue(text, DuplicateReport.class);
         } catch (JsonProcessingException e) {
@@ -100,7 +100,7 @@ public class DuplicateDetector {
         }
     }
 
-    private JsonNode schema() {
+    private JsonNode responseSchema() {
         try {
             return mapper.readTree("""
                     {"type":"object","required":["groups"],"properties":{"groups":{"type":"array","items":{
@@ -113,7 +113,7 @@ public class DuplicateDetector {
         }
     }
 
-    private static String hash(List<SourceDocument> documents) {
+    private static String fingerprintOf(List<SourceDocument> documents) {
         String all = documents.stream().map(document -> document.id() + document.sha256())
                 .collect(Collectors.joining());
         try {
@@ -124,7 +124,7 @@ public class DuplicateDetector {
         }
     }
 
-    private static String template() {
+    private static String loadTemplate() {
         try (InputStream stream = DuplicateDetector.class.getResourceAsStream("/prompts/duplicates.txt")) {
             if (stream == null) {
                 throw new IllegalStateException("Missing prompt template for duplicates");

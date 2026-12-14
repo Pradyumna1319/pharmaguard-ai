@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
  * timings and reasons only; document text, extracted values, patient labels and keys are never passed
  * to a logger. This is the second line of defence for messages written by someone else.
  */
-public final class LogSafe {
+public final class LogSanitizer {
 
     private static final int LIMIT = 200;
 
@@ -16,11 +16,11 @@ public final class LogSafe {
                     + "|(?i:bearer)\\s+\\S+|[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}"
                     + "|[A-Za-z0-9_\\-]{32,})");
 
-    private LogSafe() {
+    private LogSanitizer() {
     }
 
     /** Masks anything shaped like a key, token or email address, keeps one line, and limits the length. */
-    public static String text(String raw) {
+    public static String sanitize(String raw) {
         if (raw == null) {
             return "";
         }

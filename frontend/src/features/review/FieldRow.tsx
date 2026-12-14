@@ -3,7 +3,7 @@ import type { CatalogField, FieldResult, FieldValue, Review, ReviewAction } from
 import { describe, FieldControl, toSubmit } from '../../fields/FieldControl';
 import { actionsFor, isBlank, sameValue } from './actions';
 import { matchesDocument } from './highlight';
-import { BADGE, kindOf } from './risk';
+import { BADGE, statusKindOf } from './risk';
 
 export function Badge({ kind, count }: { kind: keyof typeof BADGE; count?: number }) {
   return (
@@ -26,15 +26,15 @@ export function FieldRow({ field, result, review, text, selected, quoteIndex, ed
   { field: CatalogField; result: FieldResult; review?: Review; text: string; selected: boolean; quoteIndex: number;
     editing: boolean; onSelect: (quoteIndex: number) => void; onEditing: (editing: boolean) => void;
     onDirty: (dirty: boolean) => void; onReview: (action: ReviewAction, value?: FieldValue) => Promise<boolean> }) {
-  const kind = kindOf(result);
+  const kind = statusKindOf(result);
   const quotes = result.provenance ?? [];
   const broken = quotes.some((quote) => !matchesDocument(text, quote));
 
   return (
-    <div className={`row ${kind}${selected ? ' selected' : ''}${review ? ` reviewed ${review.action}` : ''}`}
+    <div className={`field-row ${kind}${selected ? ' selected' : ''}${review ? ` reviewed ${review.action}` : ''}`}
       tabIndex={0} data-field={field.id} aria-current={selected} onClick={() => { if (!editing) onSelect(0); }}
       onKeyDown={(event) => { if (event.key === 'Enter' && event.target === event.currentTarget) onSelect(0); }}>
-      <div className="row-head">
+      <div className="field-row-head">
         <span className="label">{field.label}</span>
         <span className="badges">
           {review && <span className={`decision ${review.action}`}>{DECISION[review.action]}</span>}
@@ -59,7 +59,7 @@ export function FieldRow({ field, result, review, text, selected, quoteIndex, ed
       {broken && <div className="warning">A quote does not match the document.</div>}
       {result.status === 'conflict' && quotes.map((quote, i) => (
         <button key={quote.start} type="button"
-          className={selected && quoteIndex === i ? 'candidate on' : 'candidate'}
+          className={selected && quoteIndex === i ? 'candidate selected' : 'candidate'}
           onClick={(event) => { event.stopPropagation(); if (!editing) onSelect(i); }}>
           <b>{'ABCD'[i]}</b> “{quote.quote}”
         </button>

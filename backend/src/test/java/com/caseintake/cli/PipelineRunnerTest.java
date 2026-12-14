@@ -40,13 +40,13 @@ class PipelineRunnerTest {
                 RepositoryFiles.path("schema/extraction.schema.json"), folder.resolve("reviews"),
                 "test", "model", "", "", null, null, 1, null);
         var pipeline = mock(ExtractionPipeline.class);
-        when(pipeline.process(any(), any(), any())).thenThrow(new QuotaExhaustedException("no allowance left"));
+        when(pipeline.extractDocument(any(), any(), any())).thenThrow(new QuotaExhaustedException("no allowance left"));
         var runner = new PipelineRunner(settings, new CatalogLoader(), new DocumentReader(), pipeline,
                 mock(LlmProvider.class), new DuplicateDetector(), "extract");
 
         runner.run(null);
 
-        verify(pipeline, times(1)).process(any(), any(), any());
+        verify(pipeline, times(1)).extractDocument(any(), any(), any());
         assertThat(logs).contains("Not processed: [A1, A2, A3]");
         assertThat(runner.getExitCode()).isEqualTo(1);
     }

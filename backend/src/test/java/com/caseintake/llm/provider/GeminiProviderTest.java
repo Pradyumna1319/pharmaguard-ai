@@ -137,7 +137,7 @@ class GeminiProviderTest {
     }
 
     private static LlmRequest request() {
-        return new LlmRequest(new CallKey("X1", CallKey.Stage.TRIAGE, 0, 1), "hash", "system", "prompt",
+        return new LlmRequest(new CallKey("X1", CallKey.Stage.FIND_CASES, 0, 1), "hash", "system", "prompt",
                 new ObjectMapper().createObjectNode());
     }
 }

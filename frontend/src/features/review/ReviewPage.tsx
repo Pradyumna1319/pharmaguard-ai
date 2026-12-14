@@ -5,7 +5,7 @@ import type { Catalog, CaseResult, DocumentDetail, FieldValue, ReviewAction } fr
 import { flagLabel, Message } from '../../components/states';
 import { Badge, FieldRow } from './FieldRow';
 import type { Span } from './highlight';
-import { byRisk, kindOf, needsCheck, resultOf, tally } from './risk';
+import { byRisk, statusKindOf, needsCheck, fieldResultOf, countByStatus } from './risk';
 import type { CaseReviews } from './risk';
 import type { Selection } from './SourcePane';
 import { SourcePane } from './SourcePane';
@@ -17,11 +17,11 @@ const ordered = (catalog: Catalog) =>
 function spansOf(item: CaseResult | undefined, catalog: Catalog): Span[] {
   if (!item) return [];
   return ordered(catalog).flatMap((field) =>
-    (resultOf(item, field.id).provenance ?? []).map((quote, quoteIndex) => ({ ...quote, fieldId: field.id, quoteIndex })));
+    (fieldResultOf(item, field.id).provenance ?? []).map((quote, quoteIndex) => ({ ...quote, fieldId: field.id, quoteIndex })));
 }
 
 /** Scrolls one pane only, leaving the rest of the page still. */
-function reveal(pane: HTMLElement | null, selector: string, ratio: number) {
+function scrollWithinPane(pane: HTMLElement | null, selector: string, ratio: number) {
   const target = pane?.querySelector<HTMLElement>(selector);
   if (!pane || !target || !pane.scrollTo) return;
   const offset = target.getBoundingClientRect().top - pane.getBoundingClientRect().top;
@@ -89,7 +89,7 @@ export function ReviewPage({ catalog, document: doc, onReviewed, unsaved }:
       setProblem(undefined);
       onReviewed?.();
       // working through the risky fields: once one is decided, go to the next without being asked
-      const wasRisky = needsCheck(resultOf(current, fieldId), reviews[fieldId]);
+      const wasRisky = needsCheck(fieldResultOf(current, fieldId), reviews[fieldId]);
       if (wasRisky && (action === 'accept' || action === 'reject')) {
         const next = byRisk(current, fields, updated.reviews[current.case_index] ?? {})[0];
         // only if the reviewer has not clicked somewhere else while it was saving
@@ -108,9 +108,9 @@ export function ReviewPage({ catalog, document: doc, onReviewed, unsaved }:
     if (!selection) return;
     if (selection.from === 'field') {
       const exact = `mark.active[data-quote="${selection.quoteIndex}"]`;
-      reveal(sourcePane.current, sourcePane.current?.querySelector(exact) ? exact : 'mark.active', 0.3);
+      scrollWithinPane(sourcePane.current, sourcePane.current?.querySelector(exact) ? exact : 'mark.active', 0.3);
     }
-    reveal(fieldsPane.current, `[data-field="${CSS_ESCAPE(selection.fieldId)}"]`, 0.35);
+    scrollWithinPane(fieldsPane.current, `[data-field="${CSS_ESCAPE(selection.fieldId)}"]`, 0.35);
   }, [selection]);
 
   useEffect(() => {
@@ -118,7 +118,7 @@ export function ReviewPage({ catalog, document: doc, onReviewed, unsaved }:
       const typing = event.target instanceof HTMLSelectElement || editing !== undefined;
       if (!current || typing || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'j' || event.key === 'k') {
-        const list = fields.filter((f) => !onlyRisk || needsCheck(resultOf(current, f.id), reviews[f.id]));
+        const list = fields.filter((f) => !onlyRisk || needsCheck(fieldResultOf(current, f.id), reviews[f.id]));
         if (list.length === 0) return;
         const at = list.findIndex((f) => f.id === selection?.fieldId);
         const step = event.key === 'j' ? 1 : -1;
@@ -127,7 +127,7 @@ export function ReviewPage({ catalog, document: doc, onReviewed, unsaved }:
         const list = byRisk(current, fields, reviews);
         if (list.length > 0) selectField(list[(list.findIndex((f) => f.id === selection?.fieldId) + 1) % list.length].id);
       } else if (selection && 'areu'.includes(event.key)) {
-        const action = actionsFor(resultOf(current, selection.fieldId), reviews[selection.fieldId])
+        const action = actionsFor(fieldResultOf(current, selection.fieldId), reviews[selection.fieldId])
           .find((candidate) => candidate.key === event.key);
         if (!action) return;
         event.preventDefault();
@@ -141,7 +141,7 @@ export function ReviewPage({ catalog, document: doc, onReviewed, unsaved }:
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const selectedResult = current && selection ? resultOf(current, selection.fieldId) : undefined;
+  const selectedResult = current && selection ? fieldResultOf(current, selection.fieldId) : undefined;
 
   return (
     <>
@@ -160,11 +160,11 @@ export function ReviewPage({ catalog, document: doc, onReviewed, unsaved }:
         {doc.output && !current && <NoCase flags={doc.output.flags} />}
         {current && (
           <>
-            <div className="sticky">
+            <div className="case-header">
               {cases.length > 1 && (
                 <div className="tabs" role="tablist">
                   {cases.map((item, i) => {
-                    const counts = tally(item, fields, reviewsOf(item));
+                    const counts = countByStatus(item, fields, reviewsOf(item));
                     return (
                       <button key={item.case_index} type="button" role="tab" aria-selected={i === caseNumber}
                         onClick={() => openCase(i)}>
@@ -175,13 +175,13 @@ export function ReviewPage({ catalog, document: doc, onReviewed, unsaved }:
                   })}
                 </div>
               )}
-              <Triage item={current} label={current.label ?? `Case ${caseNumber + 1}`} catalog={catalog} reviews={reviews}
+              <CaseSummary item={current} label={current.label ?? `Case ${caseNumber + 1}`} catalog={catalog} reviews={reviews}
                 onlyRisk={onlyRisk} onFilter={setOnlyRisk} onJump={selectField} />
               {problem && <div className="problem" role="alert">{problem}</div>}
             </div>
             {catalog.sections.map((section) => {
               const all = catalog.fields.filter((f) => f.section === section.id);
-              const open = all.filter((f) => needsCheck(resultOf(current, f.id), reviews[f.id]));
+              const open = all.filter((f) => needsCheck(fieldResultOf(current, f.id), reviews[f.id]));
               const shown = onlyRisk ? open : all;
               const risky = open.length;
               if (shown.length === 0) return null;
@@ -189,7 +189,7 @@ export function ReviewPage({ catalog, document: doc, onReviewed, unsaved }:
                 <section key={section.id}>
                   <div className="eyebrow"><span>{section.label}</span><span>{risky > 0 && `${risky} to check`}</span></div>
                   {shown.map((field) => (
-                    <FieldRow key={`${caseNumber}-${field.id}`} field={field} result={resultOf(current, field.id)}
+                    <FieldRow key={`${caseNumber}-${field.id}`} field={field} result={fieldResultOf(current, field.id)}
                       text={doc.text} selected={selection?.fieldId === field.id}
                       quoteIndex={selection?.quoteIndex ?? 0} onSelect={(i) => selectField(field.id, i)}
                       review={reviews[field.id]} editing={editing === field.id}
@@ -210,14 +210,14 @@ export function ReviewPage({ catalog, document: doc, onReviewed, unsaved }:
 
 const CSS_ESCAPE = (value: string) => value.replace(/["\\]/g, '\\$&');
 
-function Triage({ item, label, catalog, reviews, onlyRisk, onFilter, onJump }:
+function CaseSummary({ item, label, catalog, reviews, onlyRisk, onFilter, onJump }:
   { item: CaseResult; label: string; catalog: Catalog; reviews: CaseReviews; onlyRisk: boolean;
     onFilter: (value: boolean) => void; onJump: (fieldId: string) => void }) {
   const fields = ordered(catalog);
-  const counts = tally(item, fields, reviews);
+  const counts = countByStatus(item, fields, reviews);
   const done = fields.filter((f) => reviews[f.id]).length;
   return (
-    <div className="triage">
+    <div className="case-summary">
       <h3>{label}</h3>
       <div className="progress">
         <progress value={done} max={fields.length} aria-label="Review progress" />
@@ -226,7 +226,7 @@ function Triage({ item, label, catalog, reviews, onlyRisk, onFilter, onJump }:
       {(['conflict', 'low', 'medium', 'unknown'] as const).map((kind) => (
         <button key={kind} type="button" className="count-button" disabled={counts[kind] === 0}
           onClick={() => {
-            const first = fields.find((f) => !reviews[f.id] && kindOf(resultOf(item, f.id)) === kind);
+            const first = fields.find((f) => !reviews[f.id] && statusKindOf(fieldResultOf(item, f.id)) === kind);
             if (first) onJump(first.id);
           }}>
           <Badge kind={kind} count={counts[kind]} />

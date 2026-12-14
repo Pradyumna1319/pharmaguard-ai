@@ -30,8 +30,8 @@ public class RecordingProvider implements LlmProvider {
     @Override
     public Optional<LlmResponse> complete(LlmRequest request) {
         used.add(request.key());
-        if (store.matches(request, model)) {
-            Optional<LlmResponse> recorded = store.response(request);
+        if (store.hasIdenticalRequest(request, model)) {
+            Optional<LlmResponse> recorded = store.readResponse(request);
             if (recorded.isPresent()) {
                 LOG.debug("{} {}: reused recording", request.key().documentId(), request.key().fileStem());
                 return recorded;
@@ -45,7 +45,7 @@ public class RecordingProvider implements LlmProvider {
 
     @Override
     public void documentCompleted(String documentId) {
-        store.keepOnly(documentId, used.stream()
+        store.deleteUnusedRecordings(documentId, used.stream()
                 .filter(key -> key.documentId().equals(documentId))
                 .collect(Collectors.toSet()));
     }

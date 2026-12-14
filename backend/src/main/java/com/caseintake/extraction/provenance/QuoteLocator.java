@@ -33,17 +33,17 @@ public class QuoteLocator {
             return Optional.empty();
         }
         int[] original = text.codePoints().toArray();
-        Folded document = Folded.of(original);
-        int[] wanted = fold(quote);
+        NormalisedText document = NormalisedText.of(original);
+        int[] wanted = normalise(quote);
         if (lengthWithoutTrailingDots(wanted) < MINIMUM_LENGTH) {
-            return widen(text, wanted, context);
+            return useContextAsQuote(text, wanted, context);
         }
 
         List<Span> found = occurrences(original, document, wanted);
         if (found.isEmpty()) {
             return Optional.empty();
         }
-        List<Span> preferred = found.size() > 1 ? within(found, original, document, context) : found;
+        List<Span> preferred = found.size() > 1 ? occurrencesInside(found, original, document, context) : found;
         List<Span> candidates = preferred.isEmpty() ? found : preferred;
         Span span = candidates.get(0);
         String exact = new String(original, span.start(), span.end() - span.start());
@@ -51,35 +51,35 @@ public class QuoteLocator {
     }
 
     /** The surrounding text as evidence, but only if it is in the document and contains the quote. */
-    private Optional<Match> widen(String text, int[] shortQuote, String context) {
+    private Optional<Match> useContextAsQuote(String text, int[] shortQuote, String context) {
         if (context == null || shortQuote.length == 0) {
             return Optional.empty();
         }
         int[] around = context.codePoints().toArray();
-        if (lengthWithoutTrailingDots(fold(context)) < MINIMUM_LENGTH
-                || occurrences(around, Folded.of(around), shortQuote).isEmpty()) {
+        if (lengthWithoutTrailingDots(normalise(context)) < MINIMUM_LENGTH
+                || occurrences(around, NormalisedText.of(around), shortQuote).isEmpty()) {
             return Optional.empty();
         }
         return locate(text, context, null);
     }
 
     /** The occurrences that lie inside an occurrence of the context. */
-    private List<Span> within(List<Span> found, int[] original, Folded document, String context) {
+    private List<Span> occurrencesInside(List<Span> found, int[] original, NormalisedText document, String context) {
         if (context == null || context.isBlank()) {
             return List.of();
         }
-        List<Span> surroundings = occurrences(original, document, fold(context));
+        List<Span> surroundings = occurrences(original, document, normalise(context));
         return found.stream()
                 .filter(span -> surroundings.stream()
                         .anyMatch(area -> area.start() <= span.start() && span.end() <= area.end()))
                 .toList();
     }
 
-    private static int[] fold(String text) {
-        return Folded.of(text.strip().codePoints().toArray()).codePoints();
+    private static int[] normalise(String text) {
+        return NormalisedText.of(text.strip().codePoints().toArray()).codePoints();
     }
 
-    private List<Span> occurrences(int[] original, Folded document, int[] wanted) {
+    private List<Span> occurrences(int[] original, NormalisedText document, int[] wanted) {
         List<Span> spans = new ArrayList<>();
         int[] haystack = document.codePoints();
         for (int at = 0; at + wanted.length <= haystack.length; at++) {
@@ -114,10 +114,10 @@ public class QuoteLocator {
     }
 
     /** Lower-cased text with each whitespace run as one space, remembering where each point came from. */
-    private record Folded(int[] codePoints, int[] positions) {
+    private record NormalisedText(int[] codePoints, int[] positions) {
 
         /** The substitutions tools/check.py makes: one character for one, so positions do not move. */
-        private static int plain(int codePoint) {
+        private static int toPlainCharacter(int codePoint) {
             return switch (codePoint) {
                 case '\u2013', '\u2014' -> '-';
                 case '\u2019' -> '\'';
@@ -125,7 +125,7 @@ public class QuoteLocator {
             };
         }
 
-        static Folded of(int[] original) {
+        static NormalisedText of(int[] original) {
             int[] folded = new int[original.length];
             int[] positions = new int[original.length];
             int size = 0;
@@ -134,10 +134,10 @@ public class QuoteLocator {
                 if (space && size > 0 && folded[size - 1] == ' ') {
                     continue;
                 }
-                folded[size] = space ? ' ' : Character.toLowerCase(plain(original[i]));
+                folded[size] = space ? ' ' : Character.toLowerCase(toPlainCharacter(original[i]));
                 positions[size++] = i;
             }
-            return new Folded(Arrays.copyOf(folded, size), Arrays.copyOf(positions, size));
+            return new NormalisedText(Arrays.copyOf(folded, size), Arrays.copyOf(positions, size));
         }
     }
 }

@@ -24,7 +24,7 @@ class OpenAiProviderTest {
         var provider = new OpenAiProvider(new HttpLlmProvider.Settings("http://unused", "m", "k",
                 Duration.ofSeconds(1), Duration.ZERO, 1, Duration.ZERO), duration -> { });
 
-        assertThat(provider.quotaUsedUp(error)).isEqualTo(spent);
+        assertThat(provider.isQuotaExhausted(error)).isEqualTo(spent);
     }
 
     @Test

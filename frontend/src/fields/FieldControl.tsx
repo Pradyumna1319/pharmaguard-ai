@@ -20,7 +20,7 @@ const editable = (onChange?: unknown) => ({ readOnly: !onChange, tabIndex: onCha
 function TextControl({ field, value, placeholder, onChange, short = false, numeric = false }:
   ControlProps & { short?: boolean; numeric?: boolean }) {
   return (
-    <input className={short ? 'input short' : 'input'} {...editable(onChange)} aria-label={field.label}
+    <input className={short ? 'input input-short' : 'input'} {...editable(onChange)} aria-label={field.label}
       inputMode={numeric ? 'decimal' : undefined} value={value === undefined ? '' : String(value)}
       placeholder={placeholder} onChange={(event) => onChange?.(event.target.value)} />
   );

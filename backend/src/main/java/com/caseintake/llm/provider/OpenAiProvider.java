@@ -21,22 +21,22 @@ public class OpenAiProvider extends HttpLlmProvider {
     }
 
     @Override
-    protected String name() {
+    protected String providerName() {
         return "OpenAI";
     }
 
     @Override
-    protected String path() {
+    protected String endpointPath() {
         return "/responses";
     }
 
     @Override
-    protected void authorise(HttpRequest.Builder request) {
+    protected void addCredential(HttpRequest.Builder request) {
         request.header("Authorization", "Bearer " + settings.apiKey());
     }
 
     @Override
-    protected JsonNode body(LlmRequest request) {
+    protected JsonNode requestBody(LlmRequest request) {
         // store=false: the report is not kept by the service for later retrieval
         ObjectNode body = mapper.createObjectNode().put("model", settings.model()).put("store", false);
         ArrayNode input = body.putArray("input");
@@ -86,8 +86,8 @@ public class OpenAiProvider extends HttpLlmProvider {
     }
 
     @Override
-    protected LlmResponse read(String body) {
-        JsonNode root = parse(body);
+    protected LlmResponse parseResponse(String body) {
+        JsonNode root = parseJson(body);
         String status = root.path("status").asText("completed");
         if (!status.equals("completed")) {
             throw new LlmException("OpenAI did not finish its answer: "
@@ -107,7 +107,7 @@ public class OpenAiProvider extends HttpLlmProvider {
 
     /** Spent credit has its own code; a daily limit looks like any rate limit except for its wording. */
     @Override
-    protected boolean quotaUsedUp(JsonNode error) {
+    protected boolean isQuotaExhausted(JsonNode error) {
         return error.path("code").asText().equals("insufficient_quota")
                 || DAILY_LIMIT.matcher(error.path("message").asText()).find();
     }

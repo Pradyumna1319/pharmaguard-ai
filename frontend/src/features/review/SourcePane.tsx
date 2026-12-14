@@ -1,5 +1,5 @@
 import type { Span } from './highlight';
-import { segment } from './highlight';
+import { splitIntoSegments } from './highlight';
 
 export interface Selection {
   fieldId: string;
@@ -14,7 +14,7 @@ export function SourcePane({ text, spans, selection, conflict, onSelect }:
   }
   return (
     <pre className="source">
-      {segment(text, spans).map((part) => {
+      {splitIntoSegments(text, spans).map((part) => {
         if (part.spans.length === 0) return <span key={part.start}>{part.text}</span>;
         const active = part.spans.find((span) => span.fieldId === selection?.fieldId);
         const target = active ?? part.spans[0];
@@ -23,7 +23,7 @@ export function SourcePane({ text, spans, selection, conflict, onSelect }:
             data-quote={active?.quoteIndex}
             onClick={() => onSelect({ fieldId: target.fieldId, quoteIndex: target.quoteIndex })}>
             {conflict && active && active.start === part.start && (
-              <span className="tag" aria-hidden="true">{'ABCD'[active.quoteIndex]}</span>
+              <span className="quote-letter" aria-hidden="true">{'ABCD'[active.quoteIndex]}</span>
             )}
             {part.text}
           </mark>

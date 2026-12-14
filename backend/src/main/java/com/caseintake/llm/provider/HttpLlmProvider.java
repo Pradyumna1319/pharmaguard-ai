@@ -5,7 +5,7 @@ import com.caseintake.llm.LlmRequest;
 import com.caseintake.llm.LlmResponse;
 import com.caseintake.llm.LlmException;
 import com.caseintake.llm.QuotaExhaustedException;
-import com.caseintake.support.LogSafe;
+import com.caseintake.support.LogSanitizer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -51,19 +51,19 @@ public abstract class HttpLlmProvider implements LlmProvider {
     }
 
     /** The service's name, used in messages and recorded with each answer. */
-    protected abstract String name();
+    protected abstract String providerName();
 
-    protected abstract String path();
+    protected abstract String endpointPath();
 
     /** Adds the credential header. Keys never go into the URL or the body. */
-    protected abstract void authorise(HttpRequest.Builder request);
+    protected abstract void addCredential(HttpRequest.Builder request);
 
-    protected abstract JsonNode body(LlmRequest request);
+    protected abstract JsonNode requestBody(LlmRequest request);
 
-    protected abstract LlmResponse read(String body);
+    protected abstract LlmResponse parseResponse(String body);
 
     /** Whether a 429 means the allowance is used up, so that waiting is pointless. */
-    protected abstract boolean quotaUsedUp(JsonNode error);
+    protected abstract boolean isQuotaExhausted(JsonNode error);
 
     /** How long the service asks us to wait. */
     protected Optional<Duration> retryDelay(HttpResponse<String> response, JsonNode error) {
@@ -76,9 +76,9 @@ public abstract class HttpLlmProvider implements LlmProvider {
     public Optional<LlmResponse> complete(LlmRequest request) {
         // checked here, not at startup, so a rerun answered entirely from recordings needs no key
         if (settings.apiKey() == null || settings.apiKey().isBlank()) {
-            throw new LlmException("No API key for " + name() + ": set its environment variable, or run replay");
+            throw new LlmException("No API key for " + providerName() + ": set its environment variable, or run replay");
         }
-        String body = body(request).toString();
+        String body = requestBody(request).toString();
         Duration backoff = settings.firstBackoff();
         for (int attempt = 1; ; attempt++) {
             Duration wait = backoff;
@@ -86,36 +86,36 @@ public abstract class HttpLlmProvider implements LlmProvider {
             try {
                 long started = System.nanoTime();
                 HttpResponse<String> response = send(body);
-                LOG.info("{} {} answered HTTP {} in {} ms (sent {} chars, received {})", name(),
+                LOG.info("{} {} answered HTTP {} in {} ms (sent {} chars, received {})", providerName(),
                         request.key().fileStem() + " of " + request.key().documentId(), response.statusCode(),
                         Duration.ofNanos(System.nanoTime() - started).toMillis(), body.length(),
                         response.body().length());
                 if (response.statusCode() == 200) {
-                    return Optional.of(read(response.body()));
+                    return Optional.of(parseResponse(response.body()));
                 }
-                JsonNode error = parse(response.body()).path("error");
+                JsonNode error = parseJson(response.body()).path("error");
                 // the service's own words may repeat part of a key or of the request
-                failure = "HTTP " + response.statusCode() + ": " + LogSafe.text(error.path("message").asText("no message"));
+                failure = "HTTP " + response.statusCode() + ": " + LogSanitizer.sanitize(error.path("message").asText("no message"));
                 if (!TRANSIENT.contains(response.statusCode())) {
-                    throw new LlmException(name() + " refused the request, " + failure);
+                    throw new LlmException(providerName() + " refused the request, " + failure);
                 }
                 if (response.statusCode() == TOO_MANY_REQUESTS) {
-                    if (quotaUsedUp(error)) {
-                        throw new QuotaExhaustedException(name() + " quota is used up, " + failure);
+                    if (isQuotaExhausted(error)) {
+                        throw new QuotaExhaustedException(providerName() + " quota is used up, " + failure);
                     }
                     wait = retryDelay(response, error).orElse(backoff);
                     if (wait.compareTo(LONGEST_WAIT) > 0) {
-                        throw new QuotaExhaustedException(name() + " asks to wait " + wait.toMinutes()
+                        throw new QuotaExhaustedException(providerName() + " asks to wait " + wait.toMinutes()
                                 + " minutes, " + failure);
                     }
                 }
             } catch (IOException e) {
-                failure = "network error: " + e.getClass().getSimpleName() + " " + LogSafe.text(e.getMessage());
+                failure = "network error: " + e.getClass().getSimpleName() + " " + LogSanitizer.sanitize(e.getMessage());
             }
             if (attempt >= settings.maxTries()) {
-                throw new LlmException(name() + " failed after " + attempt + " tries, " + failure);
+                throw new LlmException(providerName() + " failed after " + attempt + " tries, " + failure);
             }
-            LOG.warn("{} call failed ({}), trying again in {} s", name(), failure, wait.toSeconds());
+            LOG.warn("{} call failed ({}), trying again in {} s", providerName(), failure, wait.toSeconds());
             sleep(wait);
             backoff = backoff.multipliedBy(2);
         }
@@ -127,20 +127,20 @@ public abstract class HttpLlmProvider implements LlmProvider {
             sleep(settings.minInterval().minusNanos(sinceLast));
         }
         lastSent = System.nanoTime();
-        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(settings.baseUrl() + path()))
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(settings.baseUrl() + endpointPath()))
                 .timeout(settings.timeout())
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body));
-        authorise(request);
+        addCredential(request);
         try {
             return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new LlmException("Interrupted while calling " + name(), e);
+            throw new LlmException("Interrupted while calling " + providerName(), e);
         }
     }
 
-    protected JsonNode parse(String body) {
+    protected JsonNode parseJson(String body) {
         try {
             return mapper.readTree(body);
         } catch (IOException e) {

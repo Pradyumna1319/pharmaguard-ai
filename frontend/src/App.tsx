@@ -38,7 +38,7 @@ export function App() {
 
   return (
     <div className="app">
-      <header className="top">
+      <header className="app-header">
         <span className="logo" aria-hidden="true">✚</span>
         <h1>Case review</h1>
         {documents.data && (
@@ -60,11 +60,11 @@ export function App() {
           )}
         </nav>
         {catalog.error ? (
-          <div className="pane wide"><Failure error={catalog.error} retry={catalog.retry} /></div>
+          <div className="pane main-view"><Failure error={catalog.error} retry={catalog.retry} /></div>
         ) : documents.data?.length === 0 ? (
-          <div className="pane wide"><Message icon="∅" title="No documents found" /></div>
+          <div className="pane main-view"><Message icon="∅" title="No documents found" /></div>
         ) : comparing && catalog.data ? (
-          <div className="pane wide">
+          <div className="pane main-view">
             {duplicates.error && <Failure error={duplicates.error} retry={duplicates.retry} />}
             {!duplicates.data && !duplicates.error && <Loading label="Loading duplicates" />}
             {duplicates.data && <ComparePage catalog={catalog.data} groups={groups} />}
@@ -73,7 +73,7 @@ export function App() {
           // the key resets case, selection and scroll when the document changes
           <Review key={selected} id={selected} catalog={catalog.data} onReviewed={documents.retry} unsaved={unsaved} />
         ) : (
-          <div className="pane wide">{!documents.error && <Loading label="Loading" />}</div>
+          <div className="pane main-view">{!documents.error && <Loading label="Loading" />}</div>
         )}
       </main>
       <footer>
@@ -90,7 +90,7 @@ function Review({ id, catalog, onReviewed, unsaved }:
   { id: string; catalog: Parameters<typeof ReviewPage>[0]['catalog']; onReviewed: () => void;
     unsaved: React.MutableRefObject<boolean> }) {
   const document = useLoad(api.document(id), id);
-  if (document.error) return <div className="pane wide"><Failure error={document.error} retry={document.retry} /></div>;
-  if (!document.data) return <div className="pane wide"><Loading label={`Loading ${id}`} /></div>;
+  if (document.error) return <div className="pane main-view"><Failure error={document.error} retry={document.retry} /></div>;
+  if (!document.data) return <div className="pane main-view"><Loading label={`Loading ${id}`} /></div>;
   return <ReviewPage catalog={catalog} document={document.data} onReviewed={onReviewed} unsaved={unsaved} />;
 }

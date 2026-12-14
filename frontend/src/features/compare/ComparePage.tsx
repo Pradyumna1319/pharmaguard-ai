@@ -4,9 +4,9 @@ import type { Catalog, CaseResult, DocumentDetail, DuplicateGroup, FieldResult, 
 import { Failure, Loading, Message } from '../../components/states';
 import { describe } from '../../fields/FieldControl';
 import type { Span } from '../review/highlight';
-import { resultOf } from '../review/risk';
+import { fieldResultOf } from '../review/risk';
 import { SourcePane } from '../review/SourcePane';
-import { closestPair, verdict } from './compare';
+import { closestPair, compareFields } from './compare';
 import type { Verdict } from './compare';
 
 const VERDICT: Record<Verdict, string> = { match: '= Same', differ: '≠ Differs', one: '½ Only one', neither: '– Not stated' };
@@ -40,8 +40,8 @@ export function Comparison({ catalog, group, left, right }:
   if (!pair) return <Message icon="…" title="Nothing to compare"><p>One of the reports has no case.</p></Message>;
 
   const rows = catalog.sections.flatMap((section) => catalog.fields.filter((f) => f.section === section.id))
-    .map((f) => ({ field: f, a: resultOf(pair.a, f.id), b: resultOf(pair.b, f.id) }))
-    .map((row) => ({ ...row, verdict: verdict(row.a, row.b) }));
+    .map((f) => ({ field: f, a: fieldResultOf(pair.a, f.id), b: fieldResultOf(pair.b, f.id) }))
+    .map((row) => ({ ...row, verdict: compareFields(row.a, row.b) }));
   const count = (kind: Verdict) => rows.filter((row) => row.verdict === kind).length;
   const shown = onlyDifferences ? rows.filter((row) => row.verdict === 'differ' || row.verdict === 'one') : rows;
 

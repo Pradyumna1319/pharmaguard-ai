@@ -141,7 +141,7 @@ telling automated systems to set other values; none of them were applied. Unsure
 
 ## Pipeline design
 
-- **Two steps:** triage lists the patients and which of the four case elements each has; code decides
+- **Two steps:** case finding lists the patients and which of the four case elements each has; code decides
   what is a case. Then one extraction request per case.
 - **Whole documents, no chunking:** the longest is about 12,700 characters.
 - **Recordings are filed by document, step, case and attempt**, never by prompt or catalog, so replay
@@ -181,11 +181,11 @@ rerun with `gpt-6-luna` to have one model behind every output. The first Gemini 
 quoted only "mg" for dose units, which is too short to count, so the unit was dropped. A quote that is
 too short is now widened to the sentence the model gave with it.
 
-## Triage can flip
+## Case finding can flip
 
 One yes or no in the first step decides whether a case exists. In testing with six made-up reports, the
 same model said once that a nurse's form had a reporter and once that it had none. The second answer
-dropped the whole case. The next improvement is to define "reporter" in the triage prompt, or to ask
+dropped the whole case. The next improvement is to define "reporter" in the case finding prompt, or to ask
 again before dropping a case, and to measure it over several runs.
 
 ## Future scope
@@ -379,6 +379,16 @@ against its source text, find the risky ones quickly, and never lose work.
     Plex Mono for documents. Short motion that respects "reduced motion". Works on narrow screens.
 26. Keyboard: `j`/`k` next and previous, `n` next to check, `a` accept, `r` reject, `e` edit, `u` undo,
     `[`/`]` change case, `Esc` cancel.
+
+*Look, code and safety*
+27. Keep the screen neat and uncluttered, with a healthcare colour scheme: clinical teal on soft white. Keep
+    amber, orange and crimson only for risk, and green only for acceptance.
+28. Give classes, functions and components names that say what they are or do.
+29. Handle every error: a message with a way to retry for failed requests, and one catch-all so the screen
+    is never blank. On the server, one global handler returns a clear status and message and never leaks
+    file contents, stack traces or secrets.
+30. Never read, change, show, log or store API keys. The screen never receives one; only the pipeline on
+    the server uses it, from the environment.
 
 **Done when** `npx tsc --noEmit` and `npm test` pass, and no field id appears in the screen's code.
 

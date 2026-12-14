@@ -26,9 +26,9 @@ public class DocumentReader {
      */
     public List<SourceDocument> readAll(Path folder) {
         try (Stream<Path> files = Files.list(folder)) {
-            return files.filter(file -> isText(file) || isPdfWithoutText(file))
+            return files.filter(file -> isTextFile(file) || isPdfWithoutText(file))
                     .sorted()
-                    .map(file -> isText(file) ? read(file) : unreadable(file))
+                    .map(file -> isTextFile(file) ? read(file) : readImageOnlyDocument(file))
                     .toList();
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot list documents in " + folder, e);
@@ -44,7 +44,7 @@ public class DocumentReader {
         return documents;
     }
 
-    private static boolean isText(Path file) {
+    private static boolean isTextFile(Path file) {
         return file.getFileName().toString().endsWith(EXTENSION);
     }
 
@@ -53,7 +53,7 @@ public class DocumentReader {
         return name.endsWith(PDF) && !Files.exists(file.resolveSibling(name.replace(PDF, EXTENSION)));
     }
 
-    private SourceDocument unreadable(Path file) {
+    private SourceDocument readImageOnlyDocument(Path file) {
         String name = file.getFileName().toString();
         try {
             return new SourceDocument(name.substring(0, name.length() - PDF.length()), "",

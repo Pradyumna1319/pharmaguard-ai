@@ -115,8 +115,20 @@ class ApiTest {
     }
 
     @Test
+    void answersMalformedRequestsWithAClearStatusNotAServerError() throws Exception {
+        mvc.perform(patch("/api/documents/D01/cases/abc/fields/country")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"accept\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch("/api/documents/D01/cases/0/fields/country")
+                        .contentType(MediaType.APPLICATION_JSON).content("{not json"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/nothing-here")).andExpect(status().isNotFound());
+        mvc.perform(patch("/api/documents")).andExpect(status().isMethodNotAllowed());
+    }
+
+    @Test
     void takesTheTitleFromTheSubjectOrTheFirstLine() {
-        assertThat(DocumentService.title("From: a\nSubject: Complaint\n")).isEqualTo("Complaint");
-        assertThat(DocumentService.title("\n  A HEADING\nmore")).isEqualTo("A HEADING");
+        assertThat(DocumentService.titleOf("From: a\nSubject: Complaint\n")).isEqualTo("Complaint");
+        assertThat(DocumentService.titleOf("\n  A HEADING\nmore")).isEqualTo("A HEADING");
     }
 }

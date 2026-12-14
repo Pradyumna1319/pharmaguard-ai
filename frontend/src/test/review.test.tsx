@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import type { Catalog, DocumentDetail } from '../api/types';
 import { Comparison } from '../features/compare/ComparePage';
-import { matchesDocument, segment } from '../features/review/highlight';
+import { matchesDocument, splitIntoSegments } from '../features/review/highlight';
 import { ReviewPage } from '../features/review/ReviewPage';
 
 /** A made-up catalog with one field of every type: the screen must not depend on the real one. */
@@ -79,14 +80,14 @@ describe('review screen', () => {
 
     fireEvent.click(document.querySelector('mark')!);
 
-    expect(document.querySelector('.row.selected .label')?.textContent).toBe('Name');
+    expect(document.querySelector('.field-row.selected .label')?.textContent).toBe('Name');
   });
 
   it('filters to risky fields and switches case', () => {
     render(<ReviewPage catalog={catalog} document={detail} />);
 
     fireEvent.click(screen.getByText('Needs check 1'));
-    expect(document.querySelectorAll('.row')).toHaveLength(1);
+    expect(document.querySelectorAll('.field-row')).toHaveLength(1);
 
     fireEvent.click(screen.getByText('All'));
     fireEvent.click(screen.getByRole('tab', { name: /Second/ }));
@@ -182,7 +183,7 @@ describe('review actions', () => {
       },
     };
     render(<ReviewPage catalog={catalog} document={twoRisky} />);
-    const selected = () => document.querySelector('.row.selected .label')?.textContent;
+    const selected = () => document.querySelector('.field-row.selected .label')?.textContent;
 
     fireEvent.click(screen.getByText('Name'));
     fireEvent.click(screen.getByRole('button', { name: /Accept/ }));
@@ -245,9 +246,21 @@ describe('duplicate comparison', () => {
   });
 });
 
+describe('unexpected errors', () => {
+  it('shows a message instead of a blank page', () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const Broken = (): React.JSX.Element => { throw new Error('boom'); };
+
+    render(<ErrorBoundary><Broken /></ErrorBoundary>);
+
+    expect(screen.getByRole('alert').textContent).toContain('Something went wrong');
+    quiet.mockRestore();
+  });
+});
+
 describe('highlighting', () => {
   it('counts code points, so an emoji does not shift the quote', () => {
-    const marked = segment('\u{1F600} rash', [{ quote: 'rash', start: 2, end: 6, fieldId: 'a', quoteIndex: 0 }]);
+    const marked = splitIntoSegments('\u{1F600} rash', [{ quote: 'rash', start: 2, end: 6, fieldId: 'a', quoteIndex: 0 }]);
 
     expect(marked.find((part) => part.spans.length > 0)?.text).toBe('rash');
   });

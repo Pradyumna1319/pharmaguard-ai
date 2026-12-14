@@ -21,7 +21,7 @@ export function matchesDocument(text: string, quote: Provenance): boolean {
 }
 
 /** Cuts the text at every quote boundary, so overlapping quotes need no nested markup. */
-export function segment(text: string, spans: Span[]): Segment[] {
+export function splitIntoSegments(text: string, spans: Span[]): Segment[] {
   const points = Array.from(text);
   const usable = spans.filter((span) => matchesDocument(text, span));
   const cuts = [...new Set([0, points.length, ...usable.flatMap((s) => [s.start, s.end])])].sort((a, b) => a - b);

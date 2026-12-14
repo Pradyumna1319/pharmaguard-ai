@@ -38,14 +38,14 @@ public class ReviewStore {
     }
 
     /** Only decisions that still apply: if a new run changed a field's result, its decision is ignored. */
-    public synchronized Map<Integer, Map<String, Review>> current(DocumentResult result) {
+    public synchronized Map<Integer, Map<String, Review>> activeDecisions(DocumentResult result) {
         Map<Integer, Map<String, Review>> current = new LinkedHashMap<>();
         Map<Integer, LinkedHashMap<String, Review>> saved = read(result.documentId());
         result.cases().forEach(item -> {
             Map<String, Review> kept = new LinkedHashMap<>();
             saved.getOrDefault(item.caseIndex(), new LinkedHashMap<>()).forEach((fieldId, review) -> {
                 FieldResult field = item.fields().get(fieldId);
-                if (field != null && basis(field).equals(review.basis())) {
+                if (field != null && fingerprintOf(field).equals(review.basis())) {
                     kept.put(fieldId, review);
                 }
             });
@@ -67,7 +67,7 @@ public class ReviewStore {
         JsonFiles.write(file(documentId), all);
     }
 
-    public String basis(FieldResult field) {
+    public String fingerprintOf(FieldResult field) {
         try {
             byte[] bytes = mapper.writeValueAsString(field).getBytes(StandardCharsets.UTF_8);
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes), 0, 8);

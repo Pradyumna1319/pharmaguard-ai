@@ -12,7 +12,7 @@ final class ModelAnswers {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Triage(List<Patient> patients) {
+    record CaseSearch(List<Patient> patients) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

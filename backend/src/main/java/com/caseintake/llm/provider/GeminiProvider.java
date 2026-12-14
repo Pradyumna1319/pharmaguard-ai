@@ -18,22 +18,22 @@ public class GeminiProvider extends HttpLlmProvider {
     }
 
     @Override
-    protected String name() {
+    protected String providerName() {
         return "Gemini";
     }
 
     @Override
-    protected String path() {
+    protected String endpointPath() {
         return "/models/" + settings.model() + ":generateContent";
     }
 
     @Override
-    protected void authorise(HttpRequest.Builder request) {
+    protected void addCredential(HttpRequest.Builder request) {
         request.header("x-goog-api-key", settings.apiKey());
     }
 
     @Override
-    protected JsonNode body(LlmRequest request) {
+    protected JsonNode requestBody(LlmRequest request) {
         ObjectNode body = mapper.createObjectNode();
         body.putObject("systemInstruction").putArray("parts").addObject().put("text", request.system());
         ObjectNode content = body.putArray("contents").addObject().put("role", "user");
@@ -44,8 +44,8 @@ public class GeminiProvider extends HttpLlmProvider {
     }
 
     @Override
-    protected LlmResponse read(String body) {
-        JsonNode root = parse(body);
+    protected LlmResponse parseResponse(String body) {
+        JsonNode root = parseJson(body);
         JsonNode candidate = root.path("candidates").path(0);
         if (candidate.isMissingNode()) {
             throw new LlmException("Gemini returned no answer: "
@@ -65,7 +65,7 @@ public class GeminiProvider extends HttpLlmProvider {
     }
 
     @Override
-    protected boolean quotaUsedUp(JsonNode error) {
+    protected boolean isQuotaExhausted(JsonNode error) {
         return error.path("details").findValuesAsText("quotaId").stream().anyMatch(id -> id.contains("PerDay"));
     }
 

@@ -1,7 +1,7 @@
 {
   "documentId" : "D02",
   "documentSha256" : "c9f555827a9af01307910274e602d00bb394aefa7ca7d544861f97436df164f5",
-  "stage" : "TRIAGE",
+  "stage" : "FIND_CASES",
   "caseIndex" : 0,
   "attempt" : 1,
   "model" : "openai/gpt-6-luna",

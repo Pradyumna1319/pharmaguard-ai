@@ -13,7 +13,7 @@ public class ResponseSchemas {
 
     private final ObjectMapper mapper = new ObjectMapper();
 
-    public ObjectNode triage() {
+    public ObjectNode caseSearchSchema() {
         ObjectNode patient = object();
         ObjectNode properties = patient.putObject("properties");
         properties.set("label", type("string"));
@@ -28,12 +28,12 @@ public class ResponseSchemas {
         return require(root, "patients");
     }
 
-    public ObjectNode extraction(List<FieldDefinition> fields) {
+    public ObjectNode extractionSchema(List<FieldDefinition> fields) {
         ObjectNode byId = object();
         ObjectNode properties = byId.putObject("properties");
         ArrayNode required = byId.putArray("required");
         for (FieldDefinition field : fields) {
-            properties.set(field.id(), answer(field));
+            properties.set(field.id(), answerSchema(field));
             required.add(field.id());
         }
         ObjectNode root = object();
@@ -41,7 +41,7 @@ public class ResponseSchemas {
         return require(root, "fields");
     }
 
-    private ObjectNode answer(FieldDefinition field) {
+    private ObjectNode answerSchema(FieldDefinition field) {
         ObjectNode quote = object();
         quote.putObject("properties").<ObjectNode>set("quote", type("string")).set("context", type("string"));
         require(quote, "quote", "context");
@@ -49,7 +49,7 @@ public class ResponseSchemas {
         ObjectNode answer = object();
         ObjectNode properties = answer.putObject("properties");
         properties.set("status", choice(List.of("extracted", "unknown", "conflict")));
-        properties.set("value", value(field));
+        properties.set("value", valueSchema(field));
         properties.set("confidence", choice(List.of("high", "medium", "low")));
         properties.set("derived", type("boolean"));
         properties.set("quotes", array(quote));
@@ -57,7 +57,7 @@ public class ResponseSchemas {
         return require(answer, "status");
     }
 
-    private ObjectNode value(FieldDefinition field) {
+    private ObjectNode valueSchema(FieldDefinition field) {
         List<String> codes = field.options().stream().map(FieldDefinition.Option::code).toList();
         return switch (field.type()) {
             case STRING, DATE -> type("string");

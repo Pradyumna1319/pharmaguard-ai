@@ -12,7 +12,7 @@ import com.caseintake.extraction.pipeline.OutputWriter;
 import com.caseintake.llm.LlmProvider;
 import com.caseintake.llm.QuotaExhaustedException;
 import com.caseintake.support.JsonFiles;
-import com.caseintake.support.LogSafe;
+import com.caseintake.support.LogSanitizer;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -54,6 +54,16 @@ class PipelineRunner implements ApplicationRunner, ExitCodeGenerator {
 
     @Override
     public void run(ApplicationArguments arguments) {
+        try {
+            processAll();
+        } catch (RuntimeException e) {
+            // the catalog, the schema or the documents folder could not be read
+            LOG.error("run stopped: {}: {}", e.getClass().getSimpleName(), LogSanitizer.sanitize(e.getMessage()));
+            exitCode = 1;
+        }
+    }
+
+    private void processAll() {
         FieldCatalog catalog = catalogLoader.load(settings.catalog());
         OutputWriter writer = new OutputWriter(settings.output(), settings.schema());
         List<String> failed = new ArrayList<>();
@@ -66,19 +76,19 @@ class PipelineRunner implements ApplicationRunner, ExitCodeGenerator {
         for (SourceDocument document : documents) {
             long began = System.nanoTime();
             try {
-                DocumentResult result = pipeline.process(document, catalog, provider);
+                DocumentResult result = pipeline.extractDocument(document, catalog, provider);
                 writer.write(result);
                 results.add(result);
                 LOG.info("{}: {} case(s) {} in {} ms", document.id(), result.cases().size(), result.flags(),
                         millisSince(began));
             } catch (QuotaExhaustedException e) {
-                LOG.error("{}: {}. Stopping; run again later to continue.", document.id(), LogSafe.text(e.getMessage()));
+                LOG.error("{}: {}. Stopping; run again later to continue.", document.id(), LogSanitizer.sanitize(e.getMessage()));
                 // name everything still waiting, not only the document that hit the limit
                 documents.subList(documents.indexOf(document), documents.size())
                         .forEach(waiting -> failed.add(waiting.id()));
                 break;
             } catch (RuntimeException e) {
-                LOG.error("{}: failed: {}: {}", document.id(), e.getClass().getSimpleName(), LogSafe.text(e.getMessage()));
+                LOG.error("{}: failed: {}: {}", document.id(), e.getClass().getSimpleName(), LogSanitizer.sanitize(e.getMessage()));
                 LOG.debug("{}: stack", document.id(), stackOnly(e));
                 failed.add(document.id());
             }
@@ -90,7 +100,7 @@ class PipelineRunner implements ApplicationRunner, ExitCodeGenerator {
                 JsonFiles.write(settings.output().resolve("duplicates.json"), report);
                 LOG.info("duplicates: {}", report.groups().stream().map(DuplicateReport.Group::documentIds).toList());
             } catch (RuntimeException e) {
-                LOG.error("duplicates: failed: {}: {}", e.getClass().getSimpleName(), LogSafe.text(e.getMessage()));
+                LOG.error("duplicates: failed: {}: {}", e.getClass().getSimpleName(), LogSanitizer.sanitize(e.getMessage()));
                 failed.add("duplicates");
             }
         }

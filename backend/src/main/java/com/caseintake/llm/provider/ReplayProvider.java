@@ -16,6 +16,6 @@ public class ReplayProvider implements LlmProvider {
 
     @Override
     public Optional<LlmResponse> complete(LlmRequest request) {
-        return store.response(request);
+        return store.readResponse(request);
     }
 }

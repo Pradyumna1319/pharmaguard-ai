@@ -26,7 +26,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
-/** One general path for every document: triage, then one extraction per case. */
+/** One general path for every document: find the cases, then one extraction per case. */
 @Component
 public class ExtractionPipeline {
 
@@ -38,49 +38,49 @@ public class ExtractionPipeline {
     private final PromptBuilder prompts;
     private final ResponseSchemas schemas;
     private final CaseDetector detector;
-    private final FieldAssembler assembler;
+    private final FieldResultBuilder assembler;
     private final ObjectMapper mapper = new ObjectMapper();
 
     ExtractionPipeline(PromptBuilder prompts, ResponseSchemas schemas, CaseDetector detector,
-                       FieldAssembler assembler) {
+                       FieldResultBuilder assembler) {
         this.prompts = prompts;
         this.schemas = schemas;
         this.detector = detector;
         this.assembler = assembler;
     }
 
-    public DocumentResult process(SourceDocument document, FieldCatalog catalog, LlmProvider provider) {
+    public DocumentResult extractDocument(SourceDocument document, FieldCatalog catalog, LlmProvider provider) {
         if (document.text().isBlank()) {
             return new DocumentResult(document.id(), catalog.version(), null,
                     List.of("unsupported_format"), List.of());
         }
-        Calls triageCalls = new Calls(document, CallKey.Stage.TRIAGE, 0, provider);
-        Reply<ModelAnswers.Triage> triage = triageCalls
-                .ask(prompts.triage(document), schemas.triage(), ModelAnswers.Triage.class)
-                .orElseThrow(() -> missing(document));
-        List<ModelAnswers.Patient> patients = Optional.ofNullable(triage.answer().patients()).orElse(List.of());
+        ModelCalls caseSearchCalls = new ModelCalls(document, CallKey.Stage.FIND_CASES, 0, provider);
+        Reply<ModelAnswers.CaseSearch> search = caseSearchCalls
+                .askModel(prompts.caseSearchPrompt(document), schemas.caseSearchSchema(), ModelAnswers.CaseSearch.class)
+                .orElseThrow(() -> missingRecording(document));
+        List<ModelAnswers.Patient> patients = Optional.ofNullable(search.answer().patients()).orElse(List.of());
         CaseDetector.Detection detection = detector.detect(patients);
-        LOG.debug("{}: triage found {} patient(s), {} qualify as cases", document.id(), patients.size(),
+        LOG.debug("{}: case search found {} patient(s), {} qualify as cases", document.id(), patients.size(),
                 detection.cases().size());
 
         List<CaseResult> cases = new ArrayList<>();
         for (ModelAnswers.Patient patient : detection.cases()) {
-            cases.add(extract(document, catalog, patient, cases.size(), provider));
+            cases.add(extractCase(document, catalog, patient, cases.size(), provider));
         }
         provider.documentCompleted(document.id());
-        return new DocumentResult(document.id(), catalog.version(), triage.model(), detection.flags(), cases);
+        return new DocumentResult(document.id(), catalog.version(), search.model(), detection.flags(), cases);
     }
 
-    private CaseResult extract(SourceDocument document, FieldCatalog catalog, ModelAnswers.Patient patient,
+    private CaseResult extractCase(SourceDocument document, FieldCatalog catalog, ModelAnswers.Patient patient,
                                int index, LlmProvider provider) {
-        Calls calls = new Calls(document, CallKey.Stage.EXTRACT, index, provider);
+        ModelCalls calls = new ModelCalls(document, CallKey.Stage.EXTRACT, index, provider);
         String who = patient.label() + " - " + patient.description();
         List<FieldDefinition> fields = catalog.fields();
         Map<String, ModelAnswers.Answer> answers = new HashMap<>(calls
-                .ask(prompts.extract(document, catalog, who, fields), schemas.extraction(fields),
+                .askModel(prompts.extractionPrompt(document, catalog, who, fields), schemas.extractionSchema(fields),
                         ModelAnswers.Extraction.class)
                 .map(reply -> answersOf(reply.answer()))
-                .orElseThrow(() -> missing(document)));
+                .orElseThrow(() -> missingRecording(document)));
 
         List<FieldDefinition> unquoted = fields.stream()
                 .filter(field -> assembler.needsBetterQuote(document, field, answers.get(field.id())))
@@ -89,7 +89,7 @@ public class ExtractionPipeline {
             LOG.info("{} case {}: asking again for quotes of {}", document.id(), index,
                     unquoted.stream().map(FieldDefinition::id).toList());
             Map<String, ModelAnswers.Answer> second = calls
-                    .ask(prompts.repeat(document, catalog, who, unquoted), schemas.extraction(unquoted),
+                    .askModel(prompts.quoteRetryPrompt(document, catalog, who, unquoted), schemas.extractionSchema(unquoted),
                             ModelAnswers.Extraction.class)
                     .map(reply -> answersOf(reply.answer()))
                     .orElse(Map.of());
@@ -104,7 +104,7 @@ public class ExtractionPipeline {
 
         LinkedHashMap<String, FieldResult> results = new LinkedHashMap<>();
         fields.forEach(field -> results.put(field.id(),
-                assembler.assemble(document, field, answers.get(field.id()))));
+                assembler.buildResult(document, field, answers.get(field.id()))));
         // ids only: which fields need a look, never what they contain
         LOG.debug("{} case {}: statuses {}", document.id(), index, results.values().stream()
                 .collect(Collectors.groupingBy(FieldResult::status, Collectors.counting())));
@@ -118,7 +118,7 @@ public class ExtractionPipeline {
         return extraction.fields() == null ? Map.of() : extraction.fields();
     }
 
-    private static LlmException missing(SourceDocument document) {
+    private static LlmException missingRecording(SourceDocument document) {
         return new LlmException("No recording for document " + document.id()
                 + "; run the pipeline with a key to record it");
     }
@@ -127,7 +127,7 @@ public class ExtractionPipeline {
     }
 
     /** Numbers the calls of one stage, so recordings are read back in the order they were made. */
-    private final class Calls {
+    private final class ModelCalls {
 
         private final SourceDocument document;
         private final CallKey.Stage stage;
@@ -135,19 +135,19 @@ public class ExtractionPipeline {
         private final LlmProvider provider;
         private int attempt;
 
-        Calls(SourceDocument document, CallKey.Stage stage, int caseIndex, LlmProvider provider) {
+        ModelCalls(SourceDocument document, CallKey.Stage stage, int caseIndex, LlmProvider provider) {
             this.document = document;
             this.stage = stage;
             this.caseIndex = caseIndex;
             this.provider = provider;
         }
 
-        <T> Optional<Reply<T>> ask(String prompt, JsonNode schema, Class<T> type) {
+        <T> Optional<Reply<T>> askModel(String prompt, JsonNode schema, Class<T> type) {
             String problem = null;
             for (int read = 0; read < READ_TRIES; read++) {
                 CallKey key = new CallKey(document.id(), stage, caseIndex, ++attempt);
                 Optional<LlmResponse> response = provider.complete(
-                        new LlmRequest(key, document.sha256(), prompts.system(), prompt, schema));
+                        new LlmRequest(key, document.sha256(), prompts.systemPrompt(), prompt, schema));
                 if (response.isEmpty()) {
                     return Optional.empty();
                 }

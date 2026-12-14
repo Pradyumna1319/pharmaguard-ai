@@ -7,7 +7,7 @@ package com.caseintake.llm;
 public record CallKey(String documentId, Stage stage, int caseIndex, int attempt) {
 
     public enum Stage {
-        TRIAGE, EXTRACT, DUPLICATES
+        FIND_CASES, EXTRACT, DUPLICATES
     }
 
     public String fileStem() {

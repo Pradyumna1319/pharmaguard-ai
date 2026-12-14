@@ -14,7 +14,7 @@ class DuplicateDetectorTest {
                 new DuplicateReport.Group(List.of("B", "A", "A"), "certain", "same"),
                 new DuplicateReport.Group(List.of("C", "Z"), "high", "invented id")));
 
-        var cleaned = DuplicateDetector.clean(report, Set.of("A", "B", "C"));
+        var cleaned = DuplicateDetector.removeInvalidGroups(report, Set.of("A", "B", "C"));
 
         assertThat(cleaned.groups()).containsExactly(
                 new DuplicateReport.Group(List.of("A", "B"), "low", "same"));
