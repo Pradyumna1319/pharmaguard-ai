@@ -1,11 +1,8 @@
 # Notes
 
-> **Draft.** Sections marked *to do* are written once there are real results. No result is claimed
-> before it has been run.
+## Results on the four documents with answers
 
-## Checker output on the four documents with answers
-
-Model: `openai/gpt-6-luna`.
+Model: `openai/gpt-6-luna`. This is the checker output, pasted as it is.
 
 ```text
 === D01 ===
@@ -93,144 +90,150 @@ Case-count errors:     0
 Provenance:            62 of 62 extracted fields grounded (100.0%)
 ```
 
-The one miss is D05: `lorazepam`, taken "as required", was left out of the concomitant drugs.
+**Score: 61 of 64.** The one mistake is in D05: `lorazepam` is missing from the other medicines. The report
+says it is taken "as required".
 
-Four documents are a small sample, and the prompt rules were adjusted after seeing results on three
-of them, so expect a lower score on unseen documents.
+**Do not expect the same score on new documents.** Four documents is a small sample, and I improved the
+prompt after seeing results on three of them.
+
+**Extra test.** I wrote six new made-up reports with known answers. The same model scored 95 of 99 in one run
+and 81 of 99 in another. The difference was one whole case, explained under "A case can be missed".
 
 ## The other four documents
 
-**D04: two cases, mother and newborn.** Mother: PRD, 29, sertraline 50 mg oral, hyponatraemia from
-22 May 2026, recovered, admitted. Baby: RD, newborn boy, neonatal adaptation syndrome, recovering.
-Unsure:
-- The baby's dose, route and start date are `unknown`, since the exposure was through the mother.
-- The baby's onset date came out `unknown`. The report says "within the first 24 hours of life" and
-  gives the birth date, so 3 June 2026 at medium confidence would be defensible.
-- The mother "has recovered", yet the report also says both patients remain in hospital.
+**D04: two cases, a mother and her baby.**
+- Mother: PRD, 29, sertraline 50 mg by mouth, low sodium from 22 May 2026, recovered, in hospital.
+- Baby: RD, newborn boy, adaptation problems after birth, getting better.
+- Not sure: the baby's dose, route and start date are `unknown`, because the drug reached the baby through
+  the mother. The baby's onset date is also `unknown`, but 3 June 2026 would be reasonable.
+- Not sure: the report says the mother has recovered and also that both are still in hospital.
 
-**D06: no case.** A quality complaint about discoloured capsules that nobody took.
+**D06: no case.** It is a complaint about damaged capsules. Nobody took them.
 
-**D07: one case, a consumer report.** 38-year-old woman in the US, paroxetine 20 mg from 30 March
-2026, insomnia and suicidal ideation, admitted for two nights, not recovered. The email contains text
-telling automated systems to set other values; none of them were applied. Unsure:
-- Onset date is `unknown`. "About a week and a half in" suggests about 9 April 2026.
-- Initials are `unknown`. The sender's address suggests J.M.H., but the report does not state them.
+**D07: one case, written by the patient.**
+- Woman, 38, in the US. Paroxetine 20 mg from 30 March 2026. Trouble sleeping and thoughts of suicide. Two
+  nights in hospital. Not recovered.
+- The email contains text telling AI systems to change some values. None of it was followed.
+- Not sure: onset date is `unknown`. "About a week and a half in" suggests about 9 April 2026.
+- Not sure: initials are `unknown`. The email address suggests J.M.H., but the report does not say so.
 
-**D08: one case, fatal.** HMN, 72, woman in New Zealand, methotrexate raised to 20 mg weekly on
-2 March 2026, onset about 19 March, died 30 March. Unsure:
-- Reaction terms include pneumonia and septic shock, which could be read as complications of the
-  neutropenia rather than separate reactions.
-- Zoledronic acid was left out of the concomitant drugs because it is given yearly. The report's own
-  table lists it as concomitant, so this is probably wrong.
+**D08: one case, the patient died.**
+- HMN, woman, 72, in New Zealand. Methotrexate raised to 20 mg a week on 2 March 2026. Problems started
+  about 19 March. Died 30 March.
+- Not sure: pneumonia and septic shock are listed as reactions. They could also be results of the low white
+  blood cell count.
+- Probably wrong: zoledronic acid is not in the other medicines. It is given once a year, but the report's
+  own table lists it.
 
-## Choices that mattered
+## Why we call the model more than once
 
-- **The model supplies quotes, never positions.** Code finds each quote and counts code points.
-- **Quotes match whole words only**, ignoring case and runs of whitespace. No fuzzy matching.
-- **A calculated date is never `high`.** Code checks that the date is written in the quoted text,
-  instead of trusting the model to say it worked the date out.
-- **A number not written in its quote is never `high`**, for the same reason: it was converted or
-  worked out.
-- **Every file in `out/` is tested** by `mvnw test`: schema, quotes at their positions, and the
-  confidence rules. This proves results are grounded, not that values are right.
-- **An uncertain quote position lowers confidence.** If the text repeats and the context does not settle
-  which place is meant, the field is at most `medium` and carries a note.
-- **Dates must exist on the calendar**, which is stricter than the supplied checker.
-- **One rule is named in code:** the option `none` cannot be combined with others, because the
-  catalog has no validation key for it.
+One report needs at least two calls:
 
-## Pipeline design
+1. **Find the cases:** which patients are there, and does each have the four required parts?
+2. **Extract the fields:** one call for each patient.
 
-- **Two steps:** case finding lists the patients and which of the four case elements each has; code decides
-  what is a case. Then one extraction request per case.
-- **Whole documents, no chunking:** the longest is about 12,700 characters.
-- **Recordings are filed by document, step, case and attempt**, never by prompt or catalog, so replay
-  works after a catalog change. A changed document is refused.
-- **Retries:** transient errors back off and honour the server's delay; a used-up daily quota, or a
-  requested wait of more than two minutes, stops the run and lists the documents still waiting. An unreadable answer is asked for once more, as is a quote that is not in the document.
-- **Failures are not turned into `unknown`:** the document's earlier output is left as it was.
+**The main reason is safety: it stops one patient's details being given to another.** D04 describes a mother
+and a baby who share a drug. In the second step, each call is told to answer for one named person only.
 
-## What is missing
+Other reasons:
+- **The case rule stays in code.** The model says what it sees. Code decides whether it is a case.
+- **A report with no case costs one small call**, and no fields are invented for it.
+- **A missing quote can be asked for again** for only the fields that need it, without redoing the rest.
+- **Each step is easy to check.** Every call is saved, so we can see which step went wrong.
 
-Nothing from the core or the stretch list is left unbuilt. S03 is flagged rather than read.
+**What it costs** (measured with `gpt-6-luna`): finding cases takes about 2 seconds and $0.0002. Extracting
+takes about 9 seconds and $0.0014. A final call for all documents together looks for duplicates.
 
-## Stretch documents and duplicates
+**What we have not done:** we have not compared this with doing everything in one call.
 
-- S03 is an image-only PDF. It is flagged `unsupported_format` with no cases; no vision model is used.
-- S01 and S02 are one case (the only group found): a pharmacist and a cardiologist on E.W., digoxin.
-  They differ in reporter, report date, wording of the reaction and whether seriousness is stated.
-- S04 shares a drug, a reaction type and an age with D01 and was correctly not grouped with it.
-- **How:** one recorded model call over the extracted values of every case, listed by catalog label,
-  so no field is named in code. Code drops unknown ids and groups of one. The recording is filed
-  against the document texts, so replay still works after a catalog change.
-- **Limit:** the call covers all cases at once, which suits twelve reports but not thousands. A real
-  system would first narrow candidates by drug and patient.
+## A case can be missed
 
-## Review actions
+In the first step, one "no" removes the whole case. In the extra test, the model once said a nurse's form had
+a reporter, and once that it had none. The second time the whole case was lost.
 
-- The model's result is never overwritten. A decision is stored beside it in `reviews/<id>.json`.
-- Each decision remembers which model result it was made on. If a new run changes that result, the old
-  decision is ignored rather than applied to a value the reviewer never saw.
-- A rejected field has no final value. A reviewed field no longer counts as needing a check.
-- No login or reviewer name: the exercise has a single reviewer.
+Next step: explain "reporter" better in the prompt, or ask a second time before dropping a case, and test it
+several times. Until then, a person should also read documents marked "No case".
+
+## Main choices
+
+- **Code finds the quotes.** The model copies the words. Code finds them and counts the position, because
+  models count badly.
+- **Quotes must match whole words.** Only capital letters and spacing may differ.
+- **A date or number that is not written in the quote is never `high`.** It was worked out.
+- **If it is unclear which repeated sentence is meant**, confidence is at most `medium`.
+- **A date must really exist**, so 30 February is refused.
+- **One rule is written in code:** the option `none` cannot be chosen together with others. The catalog has
+  no way to express this.
+- **Long documents are sent whole.** The longest is about 12,700 characters, so splitting is not needed.
+- **Recordings are saved by document and step**, not by prompt or catalog. So replay still works after the
+  catalog changes.
+- **A technical error is never shown as `unknown`.** The old result is kept and the error is reported.
+- **Every file in `out/` is tested** by `mvnw test`. This proves the quotes are real, not that the values are
+  right.
+
+## Stretch items
+
+**Review actions.** A reviewer can accept, reject or edit each field. The model's value is never changed; the
+decision is saved next to it in `reviews/`. If a new run changes the model's value, the old decision is
+ignored.
+
+**Stretch documents.** S03 is only an image, so it is flagged `unsupported_format` with no case.
+
+**Duplicates.** S01 and S02 are the same case: a pharmacist and a doctor writing about the same patient. S04
+looks similar to D01 but is a different patient, and was not grouped. One model call compares all cases. This
+works for twelve reports, but not for thousands.
+
+## What is missing or weak
+
+- All the core and stretch items are built.
+- A value can be wrong and still have a real quote. Only a person can catch this.
+- If an option is removed from the catalog, old results are checked again only after replay.
+- The browser's Back button can throw away an unsaved edit without asking.
+- A daily limit from OpenAI is recognised by the words of its error message. This was not tried for real.
 
 ## Models tried
 
-`gemini-3.8-flash` was used first. Its free daily quota ran out after six documents, so all eight were
-rerun with `gpt-6-luna` to have one model behind every output. The first Gemini run scored 53%: it
-quoted only "mg" for dose units, which is too short to count, so the unit was dropped. A quote that is
-too short is now widened to the sentence the model gave with it.
+I started with `gemini-3.8-flash`. Its free daily limit ran out after six documents. I then ran all
+documents again with `gpt-6-luna`, so that one model made every result.
 
-## Case finding can flip
+The first Gemini run scored only 53%. For the dose unit it quoted just "mg", which is too short to count, so
+the unit was dropped. Now a very short quote is widened to its sentence.
 
-One yes or no in the first step decides whether a case exists. In testing with six made-up reports, the
-same model said once that a nurse's form had a reporter and once that it had none. The second answer
-dropped the whole case. The next improvement is to define "reporter" in the case finding prompt, or to ask
-again before dropping a case, and to measure it over several runs.
+## Future ideas
 
-## Future scope
+Already built: a 180 second time limit for each call, up to 5 tries, longer waits between tries, a clean stop
+when the daily limit is reached, and no second call for something already saved.
 
-**Model calls today:** a 180 s timeout per request, up to 5 tries for rate limits, server errors and
-network failures, waits that start at 5 s and double (or the delay the service asks for), an immediate
-stop when the quota is used up, and no second call for a request already recorded. The values are
-settings in `application.properties`.
-
-**Not built yet**
-- **Better prompt caching.** OpenAI already caches the start of each request automatically: in one
-  measured run of `gpt-6-luna`, all 15 extraction calls had 2,230 input tokens cached, 53% of their
-  input. The patient is named before the field instructions, which ends the shared start there.
-  Moving the name after them might cache about 1,100 tokens more, worth roughly 7% of the cost of an
-  extraction call (an estimate) and no noticeable speed. It needs a new run of every document.
-- **Lower reasoning effort.** Output is most of the cost and time, and about a third of it is model
-  reasoning. It can change answers, so it needs several compared runs first.
-- **Who reviewed what.** Sign-in with an authentication token, and an audit trail of every accept, reject,
-  edit and undo: the user, the time, the old value and the new one. The server would take the user from the
-  verified token, never from the request body, keep the history append-only, and never log the token.
-  Today there is one anonymous reviewer and only the latest decision is kept.
-- **Jitter on backoff**, so that parallel runs do not all retry at the same moment.
-- **A time budget per document**, so that repeated retries cannot hold up a run for long.
-- **A circuit breaker and a fallback provider** when one service is down, with the model recorded per
-  result so that a mixed run is visible.
-- **Token and cost totals per run** in the logs.
+Not built yet:
+- **Record who reviewed what.** Sign in with a token, and save each accept, reject, edit and undo with the
+  user, time, old value and new value. The server reads the user from the checked token, never from the
+  request, and never logs the token.
+- **Better prompt caching.** OpenAI already reuses the start of each request: about half of the input in the
+  extraction calls. Putting the patient's name later might reuse more and save about 7% of the cost of that
+  call. This is an estimate, and all documents would have to be run again.
+- **Less model "thinking".** It could be faster and cheaper, but it may change answers, so it needs testing.
+- **Small random delays between retries**, a time limit for each document, and a second provider to use when
+  the first is down.
+- **Totals of tokens and cost** for each run.
 
 ## AI tools used
 
-**Claude Code** (Anthropic), used from the terminal and the VS Code extension.
+I used **Claude Code** (from Anthropic), in the terminal and in VS Code.
 
 | Used for | How |
 |---|---|
-| Understanding the task | It read the brief, schema, checker and documents, and explained them back with the traps in each document |
-| Planning | I wrote a detailed implementation plan; it cross-checked the plan against the brief and merged the fixes into one |
-| Code and tests | It wrote the backend, the frontend and the tests, one milestone at a time |
-| UI design | A separate design agent produced wireframes and tokens, then a clickable HTML mockup, before any React |
-| Checking | It ran the tests, the checker and replay, and took screenshots of the screen |
+| Understanding the task | It read the files and explained them, with the traps in each document |
+| Planning | I wrote a detailed plan. It checked the plan against the assignment and merged in fixes |
+| Code and tests | It wrote the backend, frontend and tests, one step at a time |
+| Screen design | A separate design agent drew the screens and a clickable example first |
+| Checking | It ran the tests, the checker and replay, and took screenshots |
 
-I set the direction and made the choices: provider and model, scope, building in steps, one quote per
-list field, adding review actions and duplicates, which UI behaviour to change, and what to publish.
+I made the decisions: the model, the scope, the screen behaviour, review actions, duplicates and what to
+publish.
 
 ### Key prompts I gave
 
-Only the prompts that shaped the result, in order, with spelling tidied.
+Only the prompts that shaped the result, with spelling corrected.
 
 **Understanding and planning**
 - "Please understand the code folder structure, task and schema. Explain to me what you understand, and ask if you have any question."
@@ -291,11 +294,57 @@ treat the assignment as the source of truth, and never hardcode answers for part
 - "Add proper logs so we can debug, but make sure no confidential data is logged."
 - "We only push to GitHub what we are asked, nothing extra."
 
+### Backend prompt
+
+My requirements and the situations we found while building, written as one prompt. It is updated when a new
+situation is handled.
+
+---
+
+**Task.** Build a Java 21, Spring Boot 3 service that reads medical reports, asks a language model for the
+fields in a catalog, checks every answer, and serves the results for review.
+
+**Most important.** A wrong value is worse than an empty one. Code checks everything the model says.
+
+**Cases to handle**
+
+| Situation | What must happen |
+|---|---|
+| No side effect, or a required part is missing | No case, and a flag saying why |
+| Two or more patients | One case each, extracted separately |
+| Value not in the document | `unknown`, never a guess |
+| Two different values | `conflict`, with a quote for each |
+| Value breaks a catalog rule | `unknown`, with the reason |
+| Quote not found in the document | Ask once more, then `unknown` |
+| Quote too short, such as "mg" | Use the sentence around it, if it is really in the document |
+| Quote appears twice and the place is unclear | Confidence at most `medium`, with a note |
+| Date or number not written in the quote | Confidence never `high` |
+| Text in a document that gives orders to the AI | Treat it as ordinary text |
+| Image-only document | Flag `unsupported_format`, no cases |
+| Model answer cannot be read | Ask once more, then fail that document only |
+| Per-minute limit or server error | Wait and try again, up to 5 times |
+| Daily limit, no credit, or a wait over 2 minutes | Stop, and list the documents not done |
+| One document fails | Keep its old result and continue with the others |
+| Document changed after it was recorded | Replay refuses it |
+| Catalog changed | Replay still works; values that no longer pass become `unknown` |
+| Two reports about the same case | List them in `duplicates.json` |
+| Bad request, unknown address or broken file | Clear error message, never a crash |
+
+**Always**
+- Read field ids, types, options and rules from the catalog. Never write them in code.
+- The model gives quotes. Code finds them and counts the positions.
+- Code may lower a confidence, never raise it.
+- Never log document text, values, patient names or keys.
+- Read keys only from the environment or `.env`. Never save or commit them.
+- Use clear class and method names.
+- Add a test for every case above.
+
+---
+
 ### The UI design prompt
 
-The screen was designed over several turns. This is that guidance as one prompt: the UI part of my first
-prompt, my later corrections and the checks agreed while building. The brief that started the design is
-below it.
+The screen was designed over several turns. This is that guidance as one prompt. The short brief that started
+the design is below it.
 
 ---
 
@@ -389,6 +438,12 @@ against its source text, find the risky ones quickly, and never lose work.
     file contents, stack traces or secrets.
 30. Never read, change, show, log or store API keys. The screen never receives one; only the pipeline on
     the server uses it, from the environment.
+
+*New situations*
+31. A new document shows "Not processed" until the pipeline runs. A new catalog field shows as "Not stated"
+    with a note. A removed field disappears.
+32. While a decision is being saved, Save cannot be pressed again. If the server refuses it, change nothing
+    on screen and show why.
 
 **Done when** `npx tsc --noEmit` and `npm test` pass, and no field id appears in the screen's code.
 
