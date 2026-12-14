@@ -2,11 +2,11 @@ package com.caseintake;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.caseintake.extraction.model.Confidence;
-import com.caseintake.extraction.model.DocumentResult;
-import com.caseintake.extraction.model.FieldResult;
-import com.caseintake.extraction.validation.DateMention;
-import com.caseintake.extraction.validation.NumberMention;
+import com.caseintake.model.result.Confidence;
+import com.caseintake.model.result.DocumentResult;
+import com.caseintake.model.result.FieldResult;
+import com.caseintake.validation.DateMention;
+import com.caseintake.validation.NumberMention;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.networknt.schema.JsonSchema;
 import com.networknt.schema.JsonSchemaFactory;
@@ -26,12 +26,12 @@ import org.junit.jupiter.api.TestFactory;
  * not depend on the catalog, which may change, or on any particular document. It proves the results are
  * well formed and grounded, not that the values are right: that needs answers or a person.
  */
-class CommittedOutputsTest {
+public class CommittedOutputsTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
 
     @TestFactory
-    Stream<DynamicTest> everyResultInOutIsWellFormedAndGrounded() throws IOException {
+    public Stream<DynamicTest> everyResultInOutIsWellFormedAndGrounded() throws IOException {
         List<Path> outputs;
         try (Stream<Path> files = Files.list(RepositoryFiles.path("out"))) {
             outputs = files.filter(file -> file.toString().endsWith(".json"))

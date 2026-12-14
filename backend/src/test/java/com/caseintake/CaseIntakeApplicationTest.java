@@ -4,10 +4,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class CaseIntakeApplicationTest {
+public class CaseIntakeApplicationTest {
 
     @Test
-    void applicationStarts() {
+    public void applicationStarts() {
         // Fails if the Spring context cannot be built.
     }
 }

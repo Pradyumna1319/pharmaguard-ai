@@ -27,6 +27,22 @@ check every value against the quote it came from.
 
 `pom.xml` and `mvnw` sit at the root so that `./mvnw test` runs from here.
 
+### Backend layers (`backend/src/main/java/com/caseintake/`)
+
+| Folder | What lives there |
+|---|---|
+| `controller/` | Web addresses (the REST API) |
+| `service/` | Business logic; `service/extraction/` is the pipeline |
+| `repository/` | Reading and writing files: catalog, documents, fixtures, reviews, outputs |
+| `client/` | Calls to the model: OpenAI, Gemini, record and replay |
+| `runner/` | The `extract` and `replay` commands |
+| `config/` | Settings and wiring |
+| `model/` | The data: catalog, document, result, review, model call |
+| `dto/` | Shapes sent to the screen and returned by the model |
+| `validation/` | Checks on values and quotes |
+| `exception/` | Error types and the global exception handler |
+| `util/` | Writing JSON, masking secrets in logs |
+
 ## Prerequisites
 
 JDK 21, with `JAVA_HOME` pointing at it. Maven is downloaded by the wrapper.

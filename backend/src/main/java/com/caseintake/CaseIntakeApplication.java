@@ -1,6 +1,6 @@
 package com.caseintake;
 
-import com.caseintake.cli.PipelineProperties;
+import com.caseintake.config.PipelineProperties;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
