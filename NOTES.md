@@ -289,7 +289,139 @@ treat the assignment as the source of truth, and never hardcode answers for part
 
 ### The UI design prompt
 
-This is the brief Claude Code wrote for the design agent from my request above.
+The screen was designed over several turns, not from one message. This is that guidance gathered into one
+prompt: the UI part of my first prompt, my later corrections, and the checks agreed while building. The
+brief sent to the design agent at the start is at the end.
+
+#### Goal
+Design a review screen for a safety reviewer who checks values that an AI extracted from a medical
+report. A wrong value is worse than an empty one. The reviewer must be able to check every value against
+the text it came from, and find the risky ones quickly. It must be friendly to use, not a generic admin
+dashboard. Use React 19 and TypeScript.
+
+#### Reference files
+| File | Use it for |
+|---|---|
+| `catalog/field_catalog.json` | Sections, field order, labels, types, options, rules |
+| `schema/extraction.schema.json` | The shape of the results |
+| `out/D05.json` | A real result with a conflict and a calculated date |
+| `out/duplicates.json` | The duplicate groups |
+
+A catalog field:
+```json
+{"id": "patient_age_years", "label": "Age (years)", "section": "patient",
+ "type": "integer", "validation": {"min": 0, "max": 120}, "guidance": "..."}
+```
+Three results from `out/D05.json`:
+```json
+{"status": "extracted", "value": "male", "confidence": "high",
+ "provenance": [{"quote": "Sex: Male", "start": 289, "end": 298}]}
+
+{"status": "conflict",
+ "provenance": [{"quote": "Age: 54", "start": 281, "end": 288},
+                {"quote": "45-year-old gentleman", "start": 756, "end": 777}],
+ "note": "Conflicting ages stated: 54 and 45."}
+
+{"status": "extracted", "value": "2026-04-04", "confidence": "medium",
+ "provenance": [{"quote": "... for two days.", "start": 1162, "end": 1244}],
+ "note": "Calculated as two days before the 6 April 2026 visit. ..."}
+```
+A duplicate group:
+```json
+{"groups": [{"document_ids": ["S01", "S02"], "confidence": "high", "reason": "..."}]}
+```
+
+#### Rules that always apply
+1. Take sections, order, labels, controls and options from the catalog. Never write a field id in the UI
+   code. A new field must appear without a code change.
+2. Positions count Unicode code points. Show document text as plain text, never as HTML.
+3. Never show status or confidence by colour alone. Always add a symbol and a word.
+
+#### Layout
+- **Header:** product name, number of documents, number of fields still to check, and a switch between
+  Review and Duplicates.
+- **Left:** document cards with id, title, number of cases, "to check" count, duplicate tag, flags and
+  review progress, with a search box.
+- **Middle:** the document shown as a page. Cited text is underlined.
+- **Right:** the fields, grouped in one card per catalog section. When there is more than one case, show
+  one tab per case. Keep the case name, progress and counts visible while scrolling.
+
+#### Controls by field type
+| Type | Control |
+|---|---|
+| `string` | Text box |
+| `integer`, `number` | Numeric text box |
+| `date` | Date control, with the date also written out ("4 Apr 2026") |
+| `coded` | All options as selectable buttons; a dropdown when there are more than 7 |
+| `coded_multi` | Selectable buttons, more than one allowed |
+| `string_list` | Tags; when editing, one item per line |
+
+Controls are read-only until the reviewer chooses Edit.
+
+#### Status, confidence and risk
+| Case | Show |
+|---|---|
+| High | Neutral, quiet. Never green |
+| Medium | Amber, dotted left bar |
+| Low | Orange, solid left bar |
+| Conflict | Crimson card with each competing quote, marked A and B in the text too |
+| Not stated | Grey, dashed empty control |
+| Empty list found in the document | "None, stated in the document" (different from "Not stated") |
+
+Count chips and a "Needs check" filter lead to conflicts, low and medium values. A reviewed field no
+longer counts. Never reorder fields.
+
+#### Evidence
+Selecting a field highlights all its quotes and scrolls to the first. Clicking a highlighted quote
+selects its field. If a quote does not match the text at its position, warn and do not highlight it.
+
+#### Review actions: show only what makes sense
+| Field state | Buttons |
+|---|---|
+| Has a value, not reviewed | Accept, Reject, Edit |
+| Conflict | Choose value, Keep as conflict |
+| Not stated | Confirm not stated, Add value |
+| Accepted or rejected | Edit instead, Undo |
+| Edited | Edit again, Undo |
+| While editing | Save and Cancel only |
+
+An edited or rejected field keeps the model's value visible, crossed out. Model results are never
+overwritten.
+
+#### Validation
+In the screen:
+- Save is disabled when nothing changed or the value is empty (an empty list is allowed for
+  `string_list`), and the reason is shown.
+- Saving the same value as the model's counts as Accept.
+- Save cannot be pressed twice.
+- With an unsaved edit, stay on the field and say "Save or cancel your edit first". Ask before leaving
+  the document or reloading.
+
+On the server, shown to the user as a message:
+- The value must fit the catalog type, pattern, minimum, maximum and option codes; a date must exist.
+- The option `none` cannot be combined with others.
+- Only a value the model gave can be rejected.
+
+#### Duplicates view
+Show the two reports' fields side by side, each marked Same, Differs, Only one or Not stated, with a
+count of each, the reason and confidence, and a "Differences only" filter. Selecting a row highlights
+its evidence in both documents. Comparison ignores case, spacing and list order. When there are no
+duplicates, say so.
+
+#### Screen states
+Loading; error with Retry; cannot reach the server; no documents; not processed yet; no case (with the
+reason, looking intentional); image-only document that could not be processed (not the same as "no
+case"); one damaged result file must not hide the other documents.
+
+#### Style and keyboard
+Light, calm and clear. IBM Plex Sans for the interface, IBM Plex Mono for documents. Background
+`#f3f5f9`, accent `#1d4ed8`, medium `#7a5200`, low `#a8420b`, conflict `#a50e3c`, highlight `#ffe27a`.
+Short transitions; respect reduced motion; usable on narrow screens; visible focus.
+Keys: `j`/`k` next and previous field, `n` next to check, `a` accept, `r` reject, `e` edit, `u` undo,
+`[`/`]` change case, `Esc` cancel.
+
+#### Initial brief to the design agent
+Written by Claude Code from my request for a mockup before any code:
 
 > Design a UI mockup for the review screen of a take-home exercise. Read the assignment (Part 2 API,
 > Part 3 Review UI, stretch items, evaluation), the glossary, the field catalog, the output schema and
